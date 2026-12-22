@@ -1,0 +1,65 @@
+// 서버 값과 화면 말의 대응표. tone은 StatusTag의 색이다.
+export const INCIDENT_STATUS = {
+  NEW: { label: '미접수', tone: 'bad' },
+  IN_PROGRESS: { label: '조치 중', tone: 'warn' },
+  SUBMITTED: { label: '검토 대기', tone: 'info' },
+  REJECTED: { label: '반려', tone: 'bad' },
+  REVIEWED: { label: '보고 승인', tone: 'ok' },
+  CLOSED: { label: '종료', tone: 'idle' }
+}
+
+export const RESPONSE_STATUS = {
+  DRAFT: { label: '작성 중', tone: 'idle' },
+  SUBMITTED: { label: '검토 대기', tone: 'info' },
+  APPROVED: { label: '승인', tone: 'ok' },
+  REJECTED: { label: '반려', tone: 'bad' }
+}
+
+export const PRODUCT_STATUS = {
+  WAITING: { label: '평가 전', tone: 'idle' }, // 좌우 체결이나 SPC 평가가 끝나지 않았다
+  READY: { label: '승인 가능', tone: 'info' },
+  HOLD: { label: '보류', tone: 'warn' },
+  APPROVED: { label: '사용 승인', tone: 'ok' },
+  SCRAPPED: { label: '폐기', tone: 'bad' }
+}
+
+export const INSPECTION_RESULT = {
+  PASS: { label: '적합', tone: 'ok' },
+  FAIL: { label: '부적합', tone: 'bad' },
+  INCONCLUSIVE: { label: '판단 불가', tone: 'warn' }
+}
+
+export const QUALITY_EVENT = {
+  AUTO_HOLD: '자동 보류',
+  MANUAL_HOLD: '수동 보류',
+  READY: '좌우 체결 완료',
+  INSPECT: '외부 검사 기록',
+  APPROVE: '사용 승인',
+  SCRAP: '폐기'
+}
+
+export const ALERT_TYPE = {
+  NOK: { label: 'NOK', tone: 'bad' },
+  SPC: { label: 'SPC 이상', tone: 'warn' },
+  NOT_EVALUATED: { label: '미평가', tone: 'idle' }
+}
+
+export const SPC_STATUS = {
+  NORMAL: { label: '정상', tone: 'plain' },
+  ABNORMAL: { label: '이상', tone: 'warn' },
+  NOT_EVALUATED: { label: '미평가', tone: 'idle' }
+}
+
+export const ANALYSIS_STATUS = {
+  PENDING: { label: '분석 중', tone: 'info' },
+  SUCCESS: { label: '완료', tone: 'plain' },
+  FAILED: { label: '실패', tone: 'bad' }
+}
+
+export const ROLE = { PRODUCTION: '생산 담당자', QUALITY: '품질관리 담당자' }
+export const POSITION = { L: '좌측', R: '우측' }
+
+/** 가상 설비는 8대로 고정이다(산출물 기준). 설비 목록 API(A02)가 생기면 그 응답으로 바꿀 수 있다 */
+export const MACHINE_IDS = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08']
+
+export const optionsOf = (map) => Object.entries(map).map(([value, { label }]) => ({ value, label }))
