@@ -13,7 +13,7 @@ import { POLL, usePolling } from '@/composables/usePolling'
 import { session } from '@/composables/useSession'
 import { measure, metricNames } from '@/lib/format'
 import { ALERT_TYPE, INSPECTION_RESULT, POSITION, PRODUCT_STATUS, QUALITY_EVENT, SPC_STATUS } from '@/lib/labels'
-import { fullTime } from '@/lib/time'
+import { compactTime, fullTime } from '@/lib/time'
 
 const props = defineProps({ productId: { type: String, required: true } })
 const state = usePolling(() => api.product(props.productId), { interval: POLL.list })
@@ -35,7 +35,7 @@ const events = computed(() =>
     <template #beside><StatusTag v-if="product" :of="PRODUCT_STATUS" :value="product.status" /></template>
     <LiveStatus :state="state" />
     <template v-if="product" #meta>
-      <span>설비 {{ product.machineId }}</span>
+      <span>설비 <RouterLink :to="`/machines/${product.machineId}`" class="link num">{{ product.machineId }}</RouterLink></span>
       <span>생산 <span class="num">{{ fullTime(product.createdAt) }}</span></span>
       <span v-if="incidentIds.length">
         대응 건 <RouterLink v-for="id in incidentIds" :key="id" :to="`/alerts/${id}`" class="link num gap">#{{ id }}</RouterLink>
@@ -61,8 +61,8 @@ const events = computed(() =>
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col">위치</th><th scope="col">장비 판정</th><th scope="col" class="right">최종 토크</th><th scope="col" class="right">최종 회전각</th>
-                  <th scope="col" class="right">전체 체결 시간</th><th scope="col">SPC</th><th scope="col">끝난 시각</th><th scope="col">작업</th>
+                  <th scope="col">위치</th><th scope="col">장비 판정</th><th scope="col" class="right">토크</th><th scope="col" class="right">회전각</th>
+                  <th scope="col" class="right">체결 시간</th><th scope="col">SPC</th><th scope="col">끝난 시각</th><th scope="col">작업</th>
                 </tr>
               </thead>
               <tbody>
@@ -73,7 +73,7 @@ const events = computed(() =>
                   <td class="right nowrap">{{ measure('FINAL_ANGLE', run.finalAngleDeg) }}</td>
                   <td class="right nowrap">{{ measure('TOTAL_TIME', run.totalTimeSec) }}</td>
                   <td><StatusTag :of="SPC_STATUS" :value="run.spcStatus" /></td>
-                  <td class="nowrap num">{{ fullTime(run.endedAt) }}</td>
+                  <td class="nowrap num" :title="fullTime(run.endedAt)">{{ compactTime(run.endedAt) }}</td>
                   <td><RunLink :run-id="run.runId" /></td>
                 </tr>
               </tbody>
@@ -122,6 +122,9 @@ const events = computed(() =>
 </template>
 
 <style scoped>
+.split {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
 .top {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -162,6 +165,16 @@ const events = computed(() =>
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+@media (max-width: 1300px) {
+  .table :is(th, td):not(:first-child, :last-child) {
+    padding-inline: 8px; /* 작업 칸까지 한눈에 들어오게 */
+  }
+}
+@media (max-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 640px) {
   .top {

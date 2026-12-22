@@ -21,6 +21,9 @@ export const today = (now = Date.now()) => {
   return `${p.year}-${p.month}-${p.day}`
 }
 
+/** 좁은 표에 쓰는 시각. 오늘이면 초까지, 아니면 날짜와 분까지 쓰고 전체 시각은 title로 함께 준다 */
+export const compactTime = (value, now = Date.now()) => (today(value) === today(now) ? clock(value) : shortTime(value))
+
 export const addDays = (date, days) => {
   const next = new Date(`${date}T00:00:00Z`)
   next.setUTCDate(next.getUTCDate() + days)
@@ -37,3 +40,11 @@ export const toPeriod = (fromDate, toDate) => ({
   from: fromDate ? midnight(fromDate) : undefined,
   to: toDate ? midnight(addDays(toDate, 1)) : undefined
 })
+
+export function ago(value, now = Date.now()) {
+  const seconds = Math.max(0, Math.round((now - new Date(value)) / 1000))
+  if (seconds < 60) return `${seconds}초 전`
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}분 전`
+  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}시간 전`
+  return `${Math.floor(seconds / 86_400)}일 전`
+}

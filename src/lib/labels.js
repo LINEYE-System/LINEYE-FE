@@ -1,4 +1,11 @@
-// 서버 값과 화면 말의 대응표. tone은 StatusTag의 색이다.
+// 서버 값과 화면 말의 대응표. tone은 StatusTag와 설비 표시등의 색이다.
+export const MACHINE_STATE = {
+  RUNNING: { label: '가동', tone: 'ok' },
+  STOPPED: { label: '정지', tone: 'idle' },
+  FAULT_STOPPED: { label: '이상 정지', tone: 'bad' },
+  TEST_RUNNING: { label: '시험 가동', tone: 'info' }
+}
+
 export const INCIDENT_STATUS = {
   NEW: { label: '미접수', tone: 'bad' },
   IN_PROGRESS: { label: '조치 중', tone: 'warn' },

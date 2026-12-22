@@ -1,9 +1,10 @@
 <script setup>
-// 지금 이 사용자가 할 일과 종료까지 남은 조건. 버튼은 서버가 준 allowedActions로만 켠다.
+// 지금 이 사용자가 할 일, 설비 상태, 종료까지 남은 조건. 대응 건의 버튼은 서버가 준 allowedActions로만 켠다.
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, Circle, CircleHelp } from '@lucide/vue'
 import { api } from '@/api'
+import MachineState from './MachineState.vue'
 import ReasonDialog from './ReasonDialog.vue'
 import { useAction } from '@/composables/useAction'
 import { session } from '@/composables/useSession'
@@ -116,6 +117,15 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
         <button v-if="can('CONTINUE_PRODUCTION')" class="btn wide" type="button" @click="dialog = 'CONTINUE'">생산 지속 판단</button>
         <button v-if="can('LINK_PRODUCTS')" class="btn wide" type="button" @click="openProducts">영향 제품 연결</button>
       </div>
+    </section>
+
+    <section v-if="incident.status !== 'CLOSED'" class="card card-pad">
+      <div class="card-head">
+        <h2>설비 상태</h2>
+        <RouterLink :to="`/machines/${incident.machineId}`" class="link small">{{ incident.machineId }} 보기</RouterLink>
+      </div>
+      <p v-if="detail.machine"><MachineState :machine="detail.machine" /></p>
+      <p v-else class="small muted">설비 상태를 불러오지 못했습니다.</p>
     </section>
 
     <section v-if="incident.status !== 'CLOSED'" class="card card-pad">

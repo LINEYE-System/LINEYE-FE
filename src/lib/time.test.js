@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayCount, fullTime, today, toPeriod } from './time'
+import { addDays, compactTime, dayCount, fullTime, today, toPeriod } from './time'
 
 describe('한국 시간', () => {
   it('UTC로는 전날이어도 한국 날짜로 센다', () => {
@@ -16,5 +16,11 @@ describe('한국 시간', () => {
   it('일수는 양 끝을 포함하고, 날짜가 비면 비교가 모두 거짓이 된다', () => {
     expect(dayCount('2026-12-25', '2026-12-31')).toBe(7)
     expect(dayCount('', '2026-12-31') > 7).toBe(false)
+  })
+
+  it('좁은 표의 시각은 오늘이면 초까지, 지난 날이면 날짜와 분까지 쓴다', () => {
+    const now = Date.parse('2026-12-23T10:00:00+09:00')
+    expect(compactTime('2026-12-23T00:00:05+09:00', now)).toBe('00:00:05')
+    expect(compactTime('2026-12-22T23:59:59+09:00', now)).toBe('12.22 23:59')
   })
 })
