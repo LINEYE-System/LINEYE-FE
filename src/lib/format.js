@@ -23,3 +23,6 @@ export const metricNames = (metrics) => metrics.map((m) => METRICS[m].label).joi
 
 /** 목록에서 쓰는 짧은 작업 ID. 전체 값은 title로 함께 준다 */
 export const shortId = (runId) => runId.slice(-8)
+
+/** 가상 설비가 만든 제품 ID는 'P-' 뒤에 UUID가 붙어 길다. 앞 8자리만 보여 주고 전체 값은 title로 함께 준다 */
+export const shortProduct = (productId) => productId.replace(/^(P-[0-9a-f]{8})-[0-9a-f-]{27}$/, '$1…')

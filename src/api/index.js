@@ -17,6 +17,8 @@ export const api = {
   updateMe: (body) => request('PATCH', '/me', { body }), // A30
   deactivateMe: (body) => request('DELETE', '/me', { body }), // A31. 재발급 A43은 http.js
 
+  runs: (query) => getPage('/runs', query), // A05
+
   incidents: (query) => getPage('/alerts', query), // A07
   incident: (id) => get(`/alerts/${id}`), // A08
   claimIncident: (id, body) => post(`/alerts/${id}/claim`, body), // A09

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChartColumn, ClipboardPen, Menu, PackageCheck, ScanSearch, Siren, X } from '@lucide/vue'
+import { ChartColumn, ClipboardPen, ListOrdered, Menu, PackageCheck, ScanSearch, Siren, X } from '@lucide/vue'
 import BrandLogo from './BrandLogo.vue'
 import { ROLE } from '@/lib/labels'
 import { useAction } from '@/composables/useAction'
@@ -12,8 +12,13 @@ const route = useRoute()
 const router = useRouter()
 const { mine } = provideOpenIncidents()
 
-// 대시보드, 설비, 체결 이력 화면이 생기면 '공정 관제' 묶음을 맨 앞에 둔다
 const groups = computed(() => [
+  {
+    label: '공정 관제',
+    items: [
+      { to: '/runs', label: '체결 이력', icon: ListOrdered }
+    ]
+  },
   {
     label: '이상 처리',
     items: [

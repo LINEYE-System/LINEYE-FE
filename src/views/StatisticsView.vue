@@ -34,6 +34,12 @@ const stats = usePolling(
 const tooLong = ({ from, to }) => dayCount(from, to) > HOURLY_DAYS
 const changePeriod = (period) => setFilters({ ...period, ...(tooLong(period) && { bucket: 'DAY' }) })
 
+/** 이 화면과 같은 기간, 설비의 목록 */
+const listQuery = (more) => {
+  const { from, to, machineId } = filters.value
+  return { from, to, ...(machineId && { machineId }), ...more }
+}
+
 const view = ref('CHART')
 const products = computed(() => {
   const { waiting, ready, hold, approved, scrapped } = stats.data.productCounts
@@ -65,13 +71,16 @@ const rowLabel = (start) => (stats.data.bucket === 'DAY' ? dayLabel(start) : `${
         <div>
           <h2>장비 판정</h2>
           <p class="figure" :class="{ bad: stats.data.runCounts.nok }">{{ percent(stats.data.runCounts.nokRate) }}<small>NOK율</small></p>
-          <p class="small muted">NOK {{ count(stats.data.runCounts.nok) }}건 / 체결 작업 {{ count(stats.data.runCounts.total) }}건</p>
+          <p class="small muted">
+            <RouterLink :to="{ path: '/runs', query: listQuery({ result: 'NOK' }) }" class="link">NOK {{ count(stats.data.runCounts.nok) }}건</RouterLink> /
+            <RouterLink :to="{ path: '/runs', query: listQuery() }" class="link">체결 작업 {{ count(stats.data.runCounts.total) }}건</RouterLink>
+          </p>
         </div>
         <div>
           <h2>SPC 평가</h2>
           <p class="figure" :class="{ warn: stats.data.spcCounts.abnormal }">{{ percent(stats.data.spcCounts.abnormalRate) }}<small>이상률</small></p>
           <p class="small muted">
-            이상 {{ count(stats.data.spcCounts.abnormal) }}건 / 평가한 {{ count(stats.data.spcCounts.normal + stats.data.spcCounts.abnormal) }}건
+            <RouterLink :to="{ path: '/runs', query: listQuery({ spcStatus: 'ABNORMAL' }) }" class="link">이상 {{ count(stats.data.spcCounts.abnormal) }}건</RouterLink> / 평가한 {{ count(stats.data.spcCounts.normal + stats.data.spcCounts.abnormal) }}건
             <template v-if="stats.data.spcCounts.notEvaluated">(미평가 {{ count(stats.data.spcCounts.notEvaluated) }}건 제외)</template>
           </p>
         </div>
@@ -125,7 +134,7 @@ const rowLabel = (start) => (stats.data.bucket === 'DAY' ? dayLabel(start) : `${
         </div>
         <ul class="legend">
           <li v-for="item in products" :key="item.key">
-            <RouterLink :to="{ path: '/products', query: { status: item.key, from: filters.from, to: filters.to, ...(filters.machineId && { machineId: filters.machineId }) } }">
+            <RouterLink :to="{ path: '/products', query: listQuery({ status: item.key }) }">
               <span class="chip" :class="item.key" aria-hidden="true" />
               <span class="sub">{{ item.label }}</span>
               <strong class="num">{{ count(item.value) }}</strong>

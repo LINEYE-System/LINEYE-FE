@@ -10,6 +10,7 @@ import IncidentRuns from '@/components/IncidentRuns.vue'
 import ListState from '@/components/ListState.vue'
 import LiveStatus from '@/components/LiveStatus.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ProductLink from '@/components/ProductLink.vue'
 import RunLink from '@/components/RunLink.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import TabNav from '@/components/TabNav.vue'
@@ -87,7 +88,7 @@ const runOf = (alert) => state.data.runs.find((run) => run.runId === alert.runId
                     <td>{{ alert.metrics.length ? metricNames(alert.metrics) : '–' }}</td>
                     <td><RunLink :run-id="alert.runId" /></td>
                     <td>{{ POSITION[runOf(alert)?.position] }}</td>
-                    <td class="nowrap"><RouterLink v-if="runOf(alert)" :to="`/products/${runOf(alert).productId}`" class="link num">{{ runOf(alert).productId }}</RouterLink></td>
+                    <td class="nowrap"><ProductLink v-if="runOf(alert)" :product-id="runOf(alert).productId" class="link" /></td>
                   </tr>
                 </tbody>
               </table>

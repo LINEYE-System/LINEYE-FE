@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import { api } from '@/api'
 import ListState from './ListState.vue'
 import PaginationBar from './PaginationBar.vue'
+import ProductLink from './ProductLink.vue'
 import RunLink from './RunLink.vue'
 import ScrewMark from './ScrewMark.vue'
 import StatusTag from './StatusTag.vue'
@@ -31,7 +32,7 @@ const runs = usePolling(() => api.relatedRuns(props.incidentId, { page: query.pa
             <tr v-for="run in runs.data.items" :key="run.runId">
               <td class="nowrap num">{{ fullTime(run.endedAt) }}</td>
               <td><RunLink :run-id="run.runId" /></td>
-              <td class="nowrap"><RouterLink :to="`/products/${run.productId}`" class="link num">{{ run.productId }}</RouterLink></td>
+              <td class="nowrap"><ProductLink :product-id="run.productId" class="link" /></td>
               <td>{{ POSITION[run.position] }}</td>
               <td><ScrewMark :result="run.result" /></td>
               <td><StatusTag :of="SPC_STATUS" :value="run.spcStatus" /></td>

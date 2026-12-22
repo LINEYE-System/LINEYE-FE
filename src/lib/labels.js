@@ -58,6 +58,7 @@ export const ANALYSIS_STATUS = {
 
 export const ROLE = { PRODUCTION: '생산 담당자', QUALITY: '품질관리 담당자' }
 export const POSITION = { L: '좌측', R: '우측' }
+export const MODE = { PRODUCTION: '정규 생산', TEST: '시험 가동' }
 
 /** 가상 설비는 8대로 고정이다(산출물 기준). 설비 목록 API(A02)가 생기면 그 응답으로 바꿀 수 있다 */
 export const MACHINE_IDS = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08']

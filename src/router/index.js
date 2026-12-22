@@ -16,6 +16,7 @@ export const router = createRouter({
       component: AppShell,
       children: [
         { path: '', redirect: HOME },
+        page('runs', '체결 이력', () => import('@/views/RunListView.vue')),
         page('alerts', '이상 대응', () => import('@/views/IncidentListView.vue')),
         page('alerts/:incidentId', '이상 대응 상세', () => import('@/views/IncidentDetailView.vue'), true),
         page('products', '제품 품질', () => import('@/views/ProductListView.vue')),

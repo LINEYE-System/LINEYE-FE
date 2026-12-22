@@ -7,6 +7,7 @@ import MachineFilter from '@/components/MachineFilter.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import PeriodPicker from '@/components/PeriodPicker.vue'
+import ProductLink from '@/components/ProductLink.vue'
 import ScrewMark from '@/components/ScrewMark.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import { POLL, usePolling } from '@/composables/usePolling'
@@ -54,7 +55,7 @@ const products = usePolling(
           </thead>
           <tbody>
             <tr v-for="product in products.data.items" :key="product.id" class="row-link">
-              <td class="nowrap"><RouterLink :to="`/products/${product.id}`" class="cover num">{{ product.id }}</RouterLink></td>
+              <td class="nowrap"><ProductLink :product-id="product.id" class="cover" /></td>
               <td>{{ product.machineId }}</td>
               <td><ScrewMark :result="product.leftResult" /></td>
               <td><ScrewMark :result="product.rightResult" /></td>
