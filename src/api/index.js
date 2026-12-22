@@ -24,6 +24,12 @@ export const api = {
   relatedProducts: (id, query) => getPage(`/alerts/${id}/related-products`, query), // A41
   linkProducts: (id, body) => post(`/alerts/${id}/related-products`, body), // A42
 
+  products: (query) => getPage('/products', query), // A12
+  product: (id) => get(`/products/${encodeURIComponent(id)}`), // A13
+  holdProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/hold`, body), // A14
+  inspectProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/inspections`, body), // A15
+  disposeProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/disposition`, body), // A16
+
   responses: (query) => getPage('/responses', query), // A17
   createResponse: (body) => post('/responses', body), // A18
   response: (id) => get(`/responses/${id}`), // A19
