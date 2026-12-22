@@ -3,8 +3,8 @@ import { onSessionExpired } from '@/api/http'
 import { endSession, restoreSession, session } from '@/composables/useSession'
 import AppShell from '@/components/AppShell.vue'
 
-const HOME = '/me' // 업무 화면이 생기면 여기만 바꾼다
-const page = (path, title, component) => ({ path, component, meta: { title } })
+const HOME = '/alerts' // 대시보드(S01)가 생기면 여기만 바꾼다
+const page = (path, title, component, props) => ({ path, component, props, meta: { title } })
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -16,6 +16,12 @@ export const router = createRouter({
       component: AppShell,
       children: [
         { path: '', redirect: HOME },
+        page('alerts', '이상 대응', () => import('@/views/IncidentListView.vue')),
+        page('alerts/:incidentId', '이상 대응 상세', () => import('@/views/IncidentDetailView.vue'), true),
+        page('responses', '조치 기록', () => import('@/views/ResponseListView.vue')),
+        page('responses/new', '조치 기록 작성', () => import('@/views/ResponseCreateView.vue')),
+        page('responses/:responseId', '조치 기록', () => import('@/views/ResponseDetailView.vue'), true),
+        page('reviews/:responseId', '조치 보고 검토', () => import('@/views/ReviewView.vue'), true),
         page('me', '내 정보', () => import('@/views/ProfileView.vue')),
         page(':path(.*)*', '없는 화면', () => import('@/views/NotFoundView.vue'))
       ]
