@@ -1,17 +1,26 @@
 <script setup>
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Menu, X } from '@lucide/vue'
+import { Menu, Siren, X } from '@lucide/vue'
 import BrandLogo from './BrandLogo.vue'
 import { ROLE } from '@/lib/labels'
 import { useAction } from '@/composables/useAction'
+import { provideOpenIncidents } from '@/composables/useOpenIncidents'
 import { logout, session } from '@/composables/useSession'
 
 const route = useRoute()
 const router = useRouter()
+const { mine } = provideOpenIncidents()
 
-// 업무 화면이 생기면 여기에 메뉴를 넣는다. { label, items: [{ to, label, icon, count }] }
-const groups = []
+// 대시보드, 설비, 체결 이력 화면이 생기면 '공정 관제' 묶음을 맨 앞에 둔다
+const groups = computed(() => [
+  {
+    label: '이상 처리',
+    items: [
+      { to: '/alerts', label: '이상 대응', icon: Siren, count: mine.value.length }
+    ]
+  }
+])
 const isActive = (item) => (item.active ?? new RegExp(`^${item.to}`)).test(route.path)
 
 const open = ref(false)
