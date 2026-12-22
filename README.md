@@ -16,7 +16,9 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
+- 로그인은 BE README의 테스트 계정(`prod01`, `prod02`, `quality01`)으로 합니다.
 - 개발 서버가 `/api` 요청을 `http://localhost:8080`으로 전달합니다. 백엔드 주소가 다르면 `.env.example`을 `.env`로 복사해 `API_TARGET`을 바꿉니다.
+- 로그인 쿠키는 탭끼리 같이 쓰기 때문에 한 브라우저에서는 한 계정만 쓸 수 있습니다. 생산·품질 담당자를 같이 확인하려면 시크릿 창을 하나 더 엽니다.
 
 ### 2. 테스트와 빌드
 
@@ -26,24 +28,37 @@ npm run build                 # dist/에 배포 파일 생성
 npm run preview               # 빌드 결과 확인 (백엔드가 켜져 있어야 합니다)
 ```
 
+## 화면
+
+| 화면                | 주소                | 하는 일                         | API                |
+|---------------------|---------------------|---------------------------------|--------------------|
+| S06 로그인·회원가입 | `/login`, `/signup` | 로그인하면 보던 화면으로 돌아감 | A26, A27, A28, A43 |
+| S06 내 정보         | `/me`               | 이름·비밀번호 변경, 탈퇴        | A29, A30, A31      |
+
 ## 화면 공통 규칙
 
-- **요청**: API는 `src/api/http.js`의 `request`로 부릅니다. 토큰 첨부, 401 재발급 후 재시도, 시간 제한, 오류 형식을 여기서 처리합니다.
+- **토큰**: 액세스 토큰은 메모리에만 둡니다(localStorage 사용 금지). 401을 받으면 `/auth/refresh`로 재발급한 뒤 원래 요청을 다시 보냅니다. 재발급은 요청이나 탭이 여러 개여도 한 번에 하나만 보냅니다.
 - **조회**: `usePolling`을 씁니다. 주기는 설계에서 정하지 않아(D11) `POLL`에 모아 두었고, 탭이 가려지면 멈춥니다. 로딩·빈 목록·오류 표시는 `ListState`가 맡습니다.
 - **변경**: `useAction`을 씁니다. 보내는 동안 중복 클릭을 막고, 409를 받으면 최신 내용을 다시 불러온 뒤 이유를 보여 줍니다.
 - **목록 조건**: `useQueryFilters`로 주소창에 둡니다. 새로고침하거나 뒤로 가도 같은 목록이 나옵니다.
 - **표시**: 시간은 항상 한국 시간입니다. 측정값이 없거나 비율의 분모가 0이면 0이 아니라 `–`로 씁니다. 서버 값의 화면 이름은 `src/lib/labels.js`에 있습니다.
 - **색**: `src/styles/tokens.css`의 값만 씁니다. 파랑은 내 차례·검토 대기, 초록은 승인, 노랑·주황은 보류·SPC 이상, 빨강은 NOK·반려·실패입니다.
 
+## 화면 추가 방법
+
+1. `src/api/index.js`에 API 함수를 추가합니다.
+2. `src/views/`에 화면을 만들고 `src/router/index.js`의 `children`에 넣습니다.
+3. `src/components/AppShell.vue`의 `groups`에 메뉴를 넣습니다.
+
 ## 구조
 
 ```
 src/
-  api/          요청 공통 처리(http.js)
-  router/       주소와 화면 연결
+  api/          요청 공통 처리(http.js), API 목록(index.js)
+  router/       주소와 화면 연결, 로그인 확인
   views/        주소 하나에 화면 하나
   components/   화면에서 쓰는 조각
-  composables/  조회(usePolling), 변경(useAction) 등
+  composables/  조회(usePolling), 변경(useAction), 로그인 상태(useSession) 등
   lib/          상태 이름표, 시간·숫자 표기
   styles/       색·간격 값(tokens.css), 공통 모양(base.css)
 ```
