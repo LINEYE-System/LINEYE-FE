@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ClipboardPen, Menu, Siren, X } from '@lucide/vue'
+import { ChartColumn, ClipboardPen, Menu, PackageCheck, ScanSearch, Siren, X } from '@lucide/vue'
 import BrandLogo from './BrandLogo.vue'
 import { ROLE } from '@/lib/labels'
 import { useAction } from '@/composables/useAction'
@@ -18,7 +18,15 @@ const groups = computed(() => [
     label: '이상 처리',
     items: [
       { to: '/alerts', label: '이상 대응', icon: Siren, count: mine.value.length },
-      { to: '/responses', label: '조치 기록', icon: ClipboardPen, active: /^\/(responses|reviews)/ }
+      { to: '/responses', label: '조치 기록', icon: ClipboardPen, active: /^\/(responses|reviews)/ },
+      { to: '/products', label: '제품 품질', icon: PackageCheck }
+    ]
+  },
+  {
+    label: '분석',
+    items: [
+      { to: '/analysis', label: 'AI 분석', icon: ScanSearch },
+      { to: '/statistics', label: '품질 통계', icon: ChartColumn }
     ]
   }
 ])

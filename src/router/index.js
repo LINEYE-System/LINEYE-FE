@@ -18,10 +18,14 @@ export const router = createRouter({
         { path: '', redirect: HOME },
         page('alerts', '이상 대응', () => import('@/views/IncidentListView.vue')),
         page('alerts/:incidentId', '이상 대응 상세', () => import('@/views/IncidentDetailView.vue'), true),
+        page('products', '제품 품질', () => import('@/views/ProductListView.vue')),
+        page('products/:productId', '제품 상세', () => import('@/views/ProductDetailView.vue'), true),
         page('responses', '조치 기록', () => import('@/views/ResponseListView.vue')),
         page('responses/new', '조치 기록 작성', () => import('@/views/ResponseCreateView.vue')),
         page('responses/:responseId', '조치 기록', () => import('@/views/ResponseDetailView.vue'), true),
         page('reviews/:responseId', '조치 보고 검토', () => import('@/views/ReviewView.vue'), true),
+        page('analysis', 'AI 분석', () => import('@/views/AnalysisView.vue')),
+        page('statistics', '품질 통계', () => import('@/views/StatisticsView.vue')),
         page('me', '내 정보', () => import('@/views/ProfileView.vue')),
         page(':path(.*)*', '없는 화면', () => import('@/views/NotFoundView.vue'))
       ]

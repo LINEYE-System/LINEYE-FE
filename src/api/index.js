@@ -1,8 +1,10 @@
 // 화면이 부르는 API 전부. 주석은 API 명세서의 ID
 import { request } from './http'
 
+const AI_TIMEOUT_MS = 40_000 // 서버가 30초까지 기다리므로 그보다 길게 둔다
+
 const get = (path, query) => request('GET', path, { query })
-const post = (path, body) => request('POST', path, { body })
+const post = (path, body, options) => request('POST', path, { body, ...options })
 
 /** 목록 응답에 page와 size가 없는 API도 있어 요청한 값을 붙여 모양을 맞춘다 */
 const getPage = async (path, query = {}) => ({ page: query.page ?? 0, size: query.size ?? 20, ...(await get(path, query)) })
@@ -24,6 +26,12 @@ export const api = {
   relatedProducts: (id, query) => getPage(`/alerts/${id}/related-products`, query), // A41
   linkProducts: (id, body) => post(`/alerts/${id}/related-products`, body), // A42
 
+  products: (query) => getPage('/products', query), // A12
+  product: (id) => get(`/products/${encodeURIComponent(id)}`), // A13
+  holdProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/hold`, body), // A14
+  inspectProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/inspections`, body), // A15
+  disposeProduct: (id, body) => post(`/products/${encodeURIComponent(id)}/disposition`, body), // A16
+
   responses: (query) => getPage('/responses', query), // A17
   createResponse: (body) => post('/responses', body), // A18
   response: (id) => get(`/responses/${id}`), // A19
@@ -32,7 +40,10 @@ export const api = {
   submitResponse: (id, body) => post(`/responses/${id}/submit`, body), // A35
   reviewResponse: (id, body) => post(`/responses/${id}/review`, body), // A36
 
-  analysis: (id) => get(`/analyses/${id}`) // A24
+  requestAnalysis: (body) => post('/analyses', body, { timeout: AI_TIMEOUT_MS }), // A22
+  analyses: (query) => getPage('/analyses', query), // A23
+  analysis: (id) => get(`/analyses/${id}`), // A24
+  statistics: (query) => get('/statistics', query) // A25
 }
 
 /** 대응 건에 연결된 제품만 모은다. 후보가 많아도 연결된 수만큼 찾으면 멈춘다 */
