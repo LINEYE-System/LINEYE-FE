@@ -18,6 +18,10 @@ export const router = createRouter({
         { path: '', redirect: HOME },
         page('alerts', '이상 대응', () => import('@/views/IncidentListView.vue')),
         page('alerts/:incidentId', '이상 대응 상세', () => import('@/views/IncidentDetailView.vue'), true),
+        page('responses', '조치 기록', () => import('@/views/ResponseListView.vue')),
+        page('responses/new', '조치 기록 작성', () => import('@/views/ResponseCreateView.vue')),
+        page('responses/:responseId', '조치 기록', () => import('@/views/ResponseDetailView.vue'), true),
+        page('reviews/:responseId', '조치 보고 검토', () => import('@/views/ReviewView.vue'), true),
         page('me', '내 정보', () => import('@/views/ProfileView.vue')),
         page(':path(.*)*', '없는 화면', () => import('@/views/NotFoundView.vue'))
       ]

@@ -22,7 +22,17 @@ export const api = {
   relatedRuns: (id, query) => getPage(`/alerts/${id}/related-runs`, query), // A11
   continueProduction: (id, body) => post(`/alerts/${id}/continue-production`, body), // A40
   relatedProducts: (id, query) => getPage(`/alerts/${id}/related-products`, query), // A41
-  linkProducts: (id, body) => post(`/alerts/${id}/related-products`, body) // A42
+  linkProducts: (id, body) => post(`/alerts/${id}/related-products`, body), // A42
+
+  responses: (query) => getPage('/responses', query), // A17
+  createResponse: (body) => post('/responses', body), // A18
+  response: (id) => get(`/responses/${id}`), // A19
+  updateResponse: (id, body) => request('PATCH', `/responses/${id}`, { body }), // A20
+  deleteResponse: (id, version) => request('DELETE', `/responses/${id}`, { query: { version } }), // A21
+  submitResponse: (id, body) => post(`/responses/${id}/submit`, body), // A35
+  reviewResponse: (id, body) => post(`/responses/${id}/review`, body), // A36
+
+  analysis: (id) => get(`/analyses/${id}`) // A24
 }
 
 /** 대응 건에 연결된 제품만 모은다. 후보가 많아도 연결된 수만큼 찾으면 멈춘다 */
