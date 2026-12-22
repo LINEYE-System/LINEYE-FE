@@ -1,0 +1,69 @@
+/* Astryx(https://github.com/meta/astryx, MIT) neutral 테마의 밝은 화면 값을 옮겼다.
+   Astryx 컴포넌트는 React 전용이라 값과 규격만 가져오고, 오른쪽 주석에 원래 토큰 이름을 적는다.
+   강조는 먹색 하나로 하고, 파랑·초록·주황·빨강은 상태를 뜻할 때만 쓴다. */
+:root {
+  color-scheme: light;
+
+  --bg: #f1f1f1; /* background-body */
+  --side: #ffffff; /* background-surface */
+  --surface: #ffffff; /* background-card */
+  --raised: rgb(0 0 0 / 6%); /* neutral. 흰 면과 회색 바탕 어디에 놓아도 보인다 */
+  --hover: rgb(0 0 0 / 5%); /* overlay-hover */
+  --pressed: rgb(0 0 0 / 10%); /* overlay-pressed */
+  --overlay: rgb(0 0 0 / 50%); /* overlay */
+  --hairline: rgb(0 0 0 / 8%); /* border */
+  --border: #d4d4d4; /* border-control */
+
+  --text: #000000; /* text-primary */
+  --text-2: #474747; /* text-secondary */
+  --text-3: #5e5e5e; /* neutral 팔레트. 회색 바탕에서도 4.5:1을 넘는다 */
+
+  --accent: #1b1b1b; /* accent */
+  --accent-soft: rgb(0 0 0 / 5.5%); /* accent-muted */
+  --on-accent: #ffffff; /* on-accent */
+
+  /* 글자색 / 옅은 바탕 / 옅은 바탕 위의 글자색 */
+  --info: #0067ce; /* text-info */
+  --info-soft: #b9d7ff; /* info-muted */
+  --on-info-soft: #003978; /* on-info-muted */
+  --ok: #2f7d33;
+  --ok-soft: #bce0bb;
+  --on-ok-soft: #00490b;
+  --warn: #836700;
+  --warn-soft: #fae19e;
+  --on-warn-soft: #4b3900;
+  --bad: #c0262c;
+  --bad-soft: #ffc4be;
+  --on-bad-soft: #76000c;
+  --bad-fill: #c9303a; /* error */
+
+  /* 설비 경광등. 흰 바탕에서 주황이 노랑보다 잘 보여 warning 대신 icon-orange 계열을 쓴다 */
+  --lamp-ok: #198100; /* success */
+  --lamp-warn: #df843f; /* border-orange */
+  --lamp-bad: #c9303a; /* error */
+  --lamp-info: #0074e2; /* info */
+  --lamp-idle: #919191; /* icon-disabled */
+
+  --chart-ink: #474747;
+  --chart-bar: #c6c6c6; /* track */
+  --rail: #e2e2e2; /* background-gray */
+  --chart-warn: #b86420;
+  --chart-bad: #c9303a;
+
+  /* 숫자와 영문은 Figtree, 한글은 IBM Plex Sans KR */
+  --font: 'Figtree', 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+
+  --radius-s: 6px; /* radius-inner */
+  --radius: 10px; /* radius-element */
+  --radius-l: 12px; /* radius-container */
+  --radius-full: 9999px;
+
+  --shadow-low: 0 2px 4px rgb(0 0 0 / 5%), 0 4px 8px rgb(0 0 0 / 10%);
+  --shadow-med: 0 2px 4px rgb(0 0 0 / 5%), 0 4px 12px rgb(0 0 0 / 10%);
+  --shadow-high: 0 4px 6px rgb(0 0 0 / 10%), 0 12px 24px rgb(0 0 0 / 15%);
+
+  --ease: cubic-bezier(0.24, 1, 0.4, 1); /* ease-standard */
+  --fast: 125ms; /* duration-fast */
+  --medium: 300ms; /* duration-medium */
+}
