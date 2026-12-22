@@ -24,6 +24,8 @@ export const router = createRouter({
         page('responses/new', '조치 기록 작성', () => import('@/views/ResponseCreateView.vue')),
         page('responses/:responseId', '조치 기록', () => import('@/views/ResponseDetailView.vue'), true),
         page('reviews/:responseId', '조치 보고 검토', () => import('@/views/ReviewView.vue'), true),
+        page('analysis', 'AI 분석', () => import('@/views/AnalysisView.vue')),
+        page('statistics', '품질 통계', () => import('@/views/StatisticsView.vue')),
         page('me', '내 정보', () => import('@/views/ProfileView.vue')),
         page(':path(.*)*', '없는 화면', () => import('@/views/NotFoundView.vue'))
       ]
