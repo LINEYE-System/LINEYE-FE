@@ -6,6 +6,18 @@ export const MACHINE_STATE = {
   TEST_RUNNING: { label: '시험 가동', tone: 'info' }
 }
 
+export const COMMAND = {
+  START: { label: '가동 시작', text: '설비가 정규 생산을 시작합니다.' },
+  STOP: { label: '가동 중단', text: '만들고 있는 제품의 체결을 끝낸 뒤 멈춥니다.' }
+}
+
+export const COMMAND_STATUS = {
+  PENDING: { label: '설비 응답 대기', tone: 'info' },
+  APPLIED: { label: '적용됨', tone: 'ok' },
+  FAILED: { label: '적용 안 됨', tone: 'bad' },
+  UNKNOWN: { label: '확인 필요', tone: 'warn' }
+}
+
 export const INCIDENT_STATUS = {
   NEW: { label: '미접수', tone: 'bad' },
   IN_PROGRESS: { label: '조치 중', tone: 'warn' },

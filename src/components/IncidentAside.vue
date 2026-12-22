@@ -1,16 +1,19 @@
 <script setup>
 // 지금 이 사용자가 할 일, 설비 상태, 종료까지 남은 조건. 대응 건의 버튼은 서버가 준 allowedActions로만 켠다.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, Circle, CircleHelp } from '@lucide/vue'
 import { api } from '@/api'
+import CommandDialog from './CommandDialog.vue'
 import MachineState from './MachineState.vue'
 import ReasonDialog from './ReasonDialog.vue'
 import { useAction } from '@/composables/useAction'
+import { useCommands } from '@/composables/useCommands'
 import { session } from '@/composables/useSession'
 import { toast } from '@/composables/useToast'
 import { hasContinueDecision, nextStep } from '@/lib/incident'
-import { ROLE } from '@/lib/labels'
+import { COMMAND, ROLE } from '@/lib/labels'
+import { commandBlocker } from '@/lib/machine'
 
 const props = defineProps({ detail: { type: Object, required: true } })
 const emit = defineEmits(['changed'])
@@ -19,6 +22,11 @@ const router = useRouter()
 const incident = computed(() => props.detail.incident)
 const can = (action) => props.detail.allowedActions.includes(action)
 const dialog = ref(null)
+
+const { pending } = useCommands(incident.value.machineId)
+const canStop = computed(() => session.user.role === 'QUALITY' && !pending.value && !commandBlocker('STOP', props.detail.machine))
+const stopping = ref(false)
+watch(pending, (current, before) => before && !current && emit('changed'))
 
 const claim = useAction(
   async () => {
@@ -124,7 +132,11 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
         <h2>설비 상태</h2>
         <RouterLink :to="`/machines/${incident.machineId}`" class="link small">{{ incident.machineId }} 보기</RouterLink>
       </div>
-      <p v-if="detail.machine"><MachineState :machine="detail.machine" /></p>
+      <div v-if="detail.machine" class="todo">
+        <p><MachineState :machine="detail.machine" /></p>
+        <p v-if="pending" class="note" role="status">{{ COMMAND[pending.command].label }} 명령의 설비 응답을 기다리는 중입니다.</p>
+        <button v-if="canStop" class="btn danger wide" type="button" @click="stopping = true">{{ COMMAND.STOP.label }}</button>
+      </div>
       <p v-else class="small muted">설비 상태를 불러오지 못했습니다.</p>
     </section>
 
@@ -156,6 +168,7 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
   >
     <p class="sub">{{ active.text }}</p>
   </ReasonDialog>
+  <CommandDialog v-if="stopping" :machine="detail.machine" command="STOP" @close="stopping = false" @conflict="emit('changed')" />
 </template>
 
 <style scoped>
