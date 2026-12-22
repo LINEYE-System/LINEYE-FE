@@ -1,7 +1,7 @@
 import { onScopeDispose, shallowReactive, watch } from 'vue'
 
 // 갱신 주기는 설계 문서에서 아직 정해지지 않았다(D11). 정해지면 여기만 바꾼다
-export const POLL = { live: 5_000, list: 15_000 }
+export const POLL = { live: 5_000, list: 15_000, progress: 2_000 }
 
 /**
  * 처음 한 번 부르고 interval마다 다시 부른다.

@@ -17,6 +17,10 @@ export const api = {
   updateMe: (body) => request('PATCH', '/me', { body }), // A30
   deactivateMe: (body) => request('DELETE', '/me', { body }), // A31. 재발급 A43은 http.js
 
+  machine: (id) => get(`/machines/${encodeURIComponent(id)}`), // A03
+  sendCommand: (id, body) => post(`/machines/${encodeURIComponent(id)}/commands`, body), // A32. 지금은 START와 STOP만 된다
+  runs: (query) => getPage('/runs', query), // A05
+
   incidents: (query) => getPage('/alerts', query), // A07
   incident: (id) => get(`/alerts/${id}`), // A08
   claimIncident: (id, body) => post(`/alerts/${id}/claim`, body), // A09

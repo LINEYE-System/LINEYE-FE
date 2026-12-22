@@ -4,6 +4,7 @@ import { computed, reactive, ref } from 'vue'
 import { api } from '@/api'
 import ListState from './ListState.vue'
 import PaginationBar from './PaginationBar.vue'
+import ProductLink from './ProductLink.vue'
 import ReasonDialog from './ReasonDialog.vue'
 import ScrewMark from './ScrewMark.vue'
 import StatusTag from './StatusTag.vue'
@@ -51,7 +52,7 @@ async function link(reason) {
           </thead>
           <tbody>
             <tr v-for="product in detail.linked" :key="product.id" class="row-link">
-              <td class="nowrap"><RouterLink :to="`/products/${product.id}`" class="cover num">{{ product.id }}</RouterLink></td>
+              <td class="nowrap"><ProductLink :product-id="product.id" class="cover" /></td>
               <td><ScrewMark :result="product.leftResult" /></td>
               <td><ScrewMark :result="product.rightResult" /></td>
               <td><StatusTag :of="PRODUCT_STATUS" :value="product.status" /></td>
@@ -92,7 +93,7 @@ async function link(reason) {
                 <td v-if="canLink" class="pick">
                   <input v-if="!product.linked" type="checkbox" :checked="chosen.has(product.id)" :aria-label="`${product.id} 선택`" @change="toggle(product.id)" />
                 </td>
-                <td class="nowrap"><RouterLink :to="`/products/${product.id}`" class="link num">{{ product.id }}</RouterLink> <span v-if="product.linked" class="small muted">연결됨</span></td>
+                <td class="nowrap"><ProductLink :product-id="product.id" class="link" /> <span v-if="product.linked" class="small muted">연결됨</span></td>
                 <td><ScrewMark :result="product.leftResult" /></td>
                 <td><ScrewMark :result="product.rightResult" /></td>
                 <td><StatusTag :of="PRODUCT_STATUS" :value="product.status" /></td>

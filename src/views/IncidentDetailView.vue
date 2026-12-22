@@ -10,6 +10,7 @@ import IncidentRuns from '@/components/IncidentRuns.vue'
 import ListState from '@/components/ListState.vue'
 import LiveStatus from '@/components/LiveStatus.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ProductLink from '@/components/ProductLink.vue'
 import RunLink from '@/components/RunLink.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import TabNav from '@/components/TabNav.vue'
@@ -26,7 +27,11 @@ const route = useRoute()
 const state = usePolling(
   async () => {
     const detail = await api.incident(props.incidentId)
-    return { ...detail, linked: await fetchLinkedProducts(props.incidentId, detail.relatedProductCount) }
+    const [linked, machine] = await Promise.all([
+      fetchLinkedProducts(props.incidentId, detail.relatedProductCount),
+      api.machine(detail.incident.machineId).catch(() => state.data?.machine ?? null) // 설비 상태를 못 받아도 대응 건은 보여 준다
+    ])
+    return { ...detail, linked, machine }
   },
   { interval: POLL.live }
 )
@@ -59,7 +64,7 @@ const runOf = (alert) => state.data.runs.find((run) => run.runId === alert.runId
     <template #beside><StatusTag v-if="incident" :of="INCIDENT_STATUS" :value="incident.status" /></template>
     <LiveStatus :state="state" />
     <template v-if="incident" #meta>
-      <span>설비 {{ incident.machineId }}</span>
+      <span>설비 <RouterLink :to="`/machines/${incident.machineId}`" class="link num">{{ incident.machineId }}</RouterLink></span>
       <span>첫 경보 <span class="num">{{ fullTime(incident.firstAt) }}</span></span>
       <span>최근 경보 <span class="num">{{ fullTime(incident.lastAt) }}</span></span>
     </template>
@@ -87,7 +92,7 @@ const runOf = (alert) => state.data.runs.find((run) => run.runId === alert.runId
                     <td>{{ alert.metrics.length ? metricNames(alert.metrics) : '–' }}</td>
                     <td><RunLink :run-id="alert.runId" /></td>
                     <td>{{ POSITION[runOf(alert)?.position] }}</td>
-                    <td class="nowrap"><RouterLink v-if="runOf(alert)" :to="`/products/${runOf(alert).productId}`" class="link num">{{ runOf(alert).productId }}</RouterLink></td>
+                    <td class="nowrap"><ProductLink v-if="runOf(alert)" :product-id="runOf(alert).productId" class="link" /></td>
                   </tr>
                 </tbody>
               </table>
