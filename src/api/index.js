@@ -19,6 +19,7 @@ export const api = {
 
   machine: (id) => get(`/machines/${encodeURIComponent(id)}`), // A03
   sendCommand: (id, body) => post(`/machines/${encodeURIComponent(id)}/commands`, body), // A32. 지금은 START와 STOP만 된다
+  command: (id, commandId) => get(`/machines/${encodeURIComponent(id)}/commands/${commandId}`), // A37
   runs: (query) => getPage('/runs', query), // A05
   run: (id) => get(`/runs/${encodeURIComponent(id)}`), // A06
 

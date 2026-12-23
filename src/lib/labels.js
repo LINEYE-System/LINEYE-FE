@@ -23,7 +23,7 @@ export const COMMAND_STATUS = {
   PENDING: { label: '설비 응답 대기', tone: 'info' },
   APPLIED: { label: '적용됨', tone: 'ok' },
   FAILED: { label: '적용 안 됨', tone: 'bad' },
-  UNKNOWN: { label: '확인 필요', tone: 'warn' }
+  TIMED_OUT: { label: '응답 시간 초과', tone: 'warn' }
 }
 
 export const INCIDENT_STATUS = {
