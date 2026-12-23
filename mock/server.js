@@ -1,6 +1,7 @@
 // 연습용 서버. BE에 아직 없는 API만 대신 답하고 나머지 요청은 실제 BE로 넘긴다. npm run dev:mock으로 켠다.
-//   A32·A37 설비 명령, A38·A39 시험 가동: 꺼져 있는 가상 설비를 대신 움직인다. 켜져 있는 설비의 명령은 BE로 넘긴다
+//   A38·A39 시험 가동 조회. 답할 시험이 있어야 하므로 꺼져 있는 가상 설비를 대신 움직이고 그 명령(A32·A37)도 받는다
 //     시험 가동은 통과로 끝난다. 요청 사유에 '실패'라고 쓰면 실패로 끝난다
+//     켜져 있는 설비의 요청은 모두 BE로 넘긴다
 // 여기서 바뀐 설비 상태와 시험 결과는 메모리에만 있어서 다시 켜면 처음으로 돌아간다.
 import { isConnected } from '../src/lib/machine.js'
 import { testChecks } from '../src/lib/testRun.js'
@@ -69,16 +70,19 @@ function report(machine, reportedState) {
   Object.assign(machine, { reportedState, reportedAt: kst(), version: machine.version + 1 })
 }
 
-async function sendCommand({ id, body, ask }) {
+/** 연습용 서버가 맡은 설비. 켜져 있는 설비면 undefined다 */
+async function practiceMachine(id, ask) {
   stateOf(await ask(`/machines/${id}`))
-  const machine = machines.get(id)
-  if (!machine) {
-    if (['TEST', 'RESUME'].includes(body.command)) throw conflict('연습용 서버는 꺼져 있는 설비만 시험 가동할 수 있습니다. 가상 설비 프로그램을 끄고 다시 시도하세요.')
-    return ask(`/machines/${id}/commands`, body) // 켜져 있는 설비는 BE와 실제로 통신한다
-  }
+  return machines.get(id)
+}
+
+async function sendCommand({ id, body, ask }) {
+  const machine = await practiceMachine(id, ask)
+  if (!machine) return ask(`/machines/${id}/commands`, body)
   if (body.version !== machine.version) throw refuse(409, 'VERSION_CONFLICT', '다른 요청이 먼저 처리되었습니다.')
   if (commands.some((c) => c.machineId === id && c.status === 'PENDING')) throw conflict('이미 처리 중인 설비 명령이 있습니다.')
-  await check(machine, body, ask)
+  const incident = (await ask(`/alerts?machineId=${id}&size=100`)).items.find(({ status }) => status !== 'CLOSED')
+  await check(machine, body.command, incident, ask)
 
   const command = {
     commandId: String(9001 + commands.length),
@@ -91,33 +95,31 @@ async function sendCommand({ id, body, ask }) {
     failureReason: null
   }
   commands.push(command)
-  const test = body.command === 'TEST' ? await openTest(machine, body, ask) : null
+  const test = body.command === 'TEST' ? await openTest(machine, incident, ask) : null
   act(machine, command, body, test)
   return { commandId: command.commandId, status: command.status, ...(test && { testSessionId: test.id }) }
 }
 
-async function check(machine, { command, alertId, testSessionId }, ask) {
+/** BE와 같은 규칙으로 거절한다 */
+async function check(machine, command, incident, ask) {
   if (command === 'STOP') {
     if (!isRunning(machine)) throw conflict('가동 중인 설비만 중단할 수 있습니다.')
     return
   }
-  if (command === 'START' && machine.reportedState !== 'STOPPED') throw conflict('정지된 설비만 가동할 수 있습니다.')
-  if (command === 'TEST') {
-    const { incident } = await ask(`/alerts/${alertId}`)
-    if (machine.reportedState !== 'FAULT_STOPPED') throw conflict('이상 정지한 설비만 시험 가동할 수 있습니다.')
-    if (incident.machineId !== machine.id || incident.status !== 'REVIEWED') throw conflict('조치 보고가 승인된 대응 건이 있어야 합니다.')
-  }
-  if (command === 'RESUME') {
-    const test = tests.find((t) => t.id === testSessionId && t.machineId === machine.id)
-    if (isRunning(machine) || !test || !(await resumeRule(machine.id, ask))(test)) throw conflict('마지막 경보 뒤에 통과한 시험 가동이 있어야 합니다.')
+  if (isRunning(machine) || (command === 'START' && machine.reportedState !== 'STOPPED')) throw conflict('정지된 설비만 가동할 수 있습니다.')
+  if (command === 'TEST' && incident?.status !== 'REVIEWED') throw conflict('조치 보고가 승인된 후 시험 가동할 수 있습니다.')
+  if (command === 'START' && incident) {
+    const isEligible = await resumeRule(machine.id, ask)
+    if (incident.status !== 'REVIEWED' || !tests.some((test) => test.alertId === incident.id && isEligible(test))) {
+      throw conflict('마지막 경보 이후의 시험 가동 통과가 필요합니다.')
+    }
   }
 }
 
 /** 설비가 명령을 받아 실행한다. 시험 가동이면 정해진 횟수를 체결하고 스스로 멈춘다 */
 async function act(machine, command, body, test) {
   await wait(ACK_MS)
-  const isFault = body.alertId || machine.reportedState === 'TEST_RUNNING' // 대응 건 때문에 멈추면 이상 정지다
-  const state = { START: 'RUNNING', RESUME: 'RUNNING', TEST: 'TEST_RUNNING', STOP: isFault ? 'FAULT_STOPPED' : 'STOPPED' }[command.command]
+  const state = { START: 'RUNNING', TEST: 'TEST_RUNNING', STOP: 'STOPPED' }[command.command]
   report(machine, state)
   Object.assign(command, { status: 'APPLIED', ackAt: machine.reportedAt, reportedState: state })
 
@@ -133,7 +135,7 @@ async function act(machine, command, body, test) {
   }
   await wait(ACK_MS)
   if (test.status !== 'RUNNING') return
-  report(machine, 'FAULT_STOPPED')
+  report(machine, 'STOPPED')
   const passed = test.runs.every((run) => run.result === 'OK' && run.spc === 'NORMAL')
   Object.assign(test, { status: passed ? 'PASSED' : 'FAILED', endedAt: machine.reportedAt })
 }
@@ -153,12 +155,12 @@ function tighten(n, isFailing) {
 
 // A38, A39 ------------------------------------------------------------------
 
-async function openTest(machine, { alertId }, ask) {
+async function openTest(machine, incident, ask) {
   const { items } = await ask(`/runs?machineId=${machine.id}&size=20`)
   const test = {
     id: String(200 + tests.length),
     machineId: machine.id,
-    alertId,
+    alertId: incident.id,
     status: 'PENDING',
     startedAt: null,
     endedAt: null,
@@ -169,14 +171,12 @@ async function openTest(machine, { alertId }, ask) {
   return test
 }
 
-/** 시험이 재가동 근거가 되는지 판단하는 함수를 만든다. 마지막 경보보다 뒤에 통과했고, 그 뒤에 실패한 시험이 없어야 한다 */
+/** 시험이 재가동 근거가 되는지 판단하는 함수를 만든다. 대응 건의 마지막 시험이고, 마지막 경보보다 뒤에 통과했어야 한다 */
 async function resumeRule(machineId, ask) {
   const { items } = await ask(`/alerts?machineId=${machineId}&size=100`)
   const lastAt = Object.fromEntries(items.map((incident) => [incident.id, new Date(incident.lastAt)]))
-  return ({ status, alertId, endedAt }) =>
-    status === 'PASSED' &&
-    new Date(endedAt) > lastAt[alertId] &&
-    !tests.some((other) => other.alertId === alertId && other.status === 'FAILED' && new Date(other.endedAt) > new Date(endedAt))
+  return (test) =>
+    test.status === 'PASSED' && new Date(test.endedAt) > lastAt[test.alertId] && test === tests.find(({ alertId }) => alertId === test.alertId)
 }
 
 const count = (test) => ({
@@ -188,6 +188,7 @@ const count = (test) => ({
 })
 
 async function listTests({ id, query, ask }) {
+  if (!(await practiceMachine(id, ask))) return ask(`/machines/${id}/test-sessions?${query}`)
   const page = Number(query.get('page') ?? 0)
   const size = Number(query.get('size') ?? 20)
   const found = tests.filter((test) => test.machineId === id && [null, '', test.alertId].includes(query.get('alertId')))
@@ -200,6 +201,7 @@ async function listTests({ id, query, ask }) {
 }
 
 async function getTest({ id, sub, ask }) {
+  if (!(await practiceMachine(id, ask))) return ask(`/machines/${id}/test-sessions/${sub}`)
   const test = tests.find((t) => t.id === sub && t.machineId === id)
   if (!test) throw refuse(404, 'NOT_FOUND', '이 설비에 없는 시험 가동입니다.')
   const { alertId, status, startedAt, endedAt, runs, before } = test
@@ -215,7 +217,7 @@ async function getTest({ id, sub, ask }) {
 
   const after = averages(runs)
   for (const field of Object.values(FIELDS)) reply.beforeAfter[field] = { before: before[field], after: after[field] }
-  const stopped = { name: '설비 정지 확인', passed: endedAt ? true : null, detail: endedAt ? '이상 정지로 보고' : '시험 뒤 확인' }
+  const stopped = { name: '설비 정지 확인', passed: endedAt ? true : null, detail: endedAt ? '정지로 보고' : '시험 뒤 확인' }
   reply.checks = [...testChecks(reply), stopped]
   return reply
 }

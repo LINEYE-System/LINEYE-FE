@@ -13,7 +13,7 @@ const getPage = async (path, query = {}) => ({ page: query.page ?? 0, size: quer
 const machinePath = (id, rest = '') => `/machines/${encodeURIComponent(id)}${rest}`
 
 // BE에 아직 없는 API. 생기면 whenReady를 걷어 내고 다른 API처럼 바로 부른다
-const TESTS = '시험 가동 API(A32, A38, A39)'
+const TESTS = '시험 가동 조회 API(A38, A39)'
 
 export const api = {
   signup: (body) => post('/auth/signup', body), // A26
@@ -29,11 +29,11 @@ export const api = {
   sendCommand: (id, body) => post(machinePath(id, '/commands'), body), // A32
   command: (id, commandId) => get(machinePath(id, `/commands/${commandId}`)), // A37
   testSession: (id, sessionId) =>
-    whenReady(TESTS, () => get(machinePath(id, `/test-sessions/${encodeURIComponent(sessionId)}`)), async () => {
+    whenReady(TESTS, id, () => get(machinePath(id, `/test-sessions/${encodeURIComponent(sessionId)}`)), async () => {
       await api.testSessions(id, { size: 1 }) // 목록도 없으면 여기서 끝나고, 목록이 있으면 번호가 틀린 것이다
       throw new ApiError({ status: 404, code: 'NOT_FOUND', message: '이 설비에 없는 시험 가동입니다.' })
     }), // A38
-  testSessions: (id, query) => whenReady(TESTS, () => getPage(machinePath(id, '/test-sessions'), query), () => api.machine(id)), // A39
+  testSessions: (id, query) => whenReady(TESTS, id, () => getPage(machinePath(id, '/test-sessions'), query), () => api.machine(id)), // A39
   runs: (query) => getPage('/runs', query), // A05
   run: (id) => get(`/runs/${encodeURIComponent(id)}`), // A06
 
