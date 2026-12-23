@@ -34,21 +34,25 @@ export function spotText({ side, types, metrics, stage }, { detail = false } = {
 
 /**
  * 설비 한 대의 표시. incident는 이 설비의 열린 대응 건, spot은 alertSpot(), product는 마지막으로 받은 제품이고 모두 없을 수 있다.
- * 장면(scene/station.js)은 지금 몇 단계인지(step)도 그릴 수 있지만, 그것을 주는 API(A00b)가 아직 없어 비워 둔다.
+ * currentStage는 설비가 보고한 체결 단계(A00b)다. 서버가 주지 않으면 몇 단계인지 그리지 않는다.
  */
-export function describeStation({ reportedState }, { connected, incident = null, spot = null, product = null }) {
+export function describeStation({ reportedState, currentStage = null }, { connected, incident = null, spot = null, product = null }) {
   const { label, tone } = MACHINE_STATE[reportedState]
+  const working = connected && ['RUNNING', 'TEST_RUNNING'].includes(reportedState)
+  const step = working ? stageOf(currentStage) : -1
   const nok = reportedState === 'FAULT_STOPPED' || (spot?.types ?? incident?.alertTypes ?? []).includes('NOK')
   const halfway = Boolean(product?.leftResult) && !product.rightResult
+  // 설비는 제품마다 좌측을 먼저 체결한다. 좌측만 끝났으면 우측 차례이고, 아니면 새 제품의 좌측이다.
+  // 시험 제품은 제품 목록에 없어서 시험 가동 중에는 어느 쪽인지 알 수 없다
+  const side = !working || reportedState === 'TEST_RUNNING' ? null : halfway ? 'R' : step >= 0 ? 'L' : null
 
   return {
-    text: connected ? label : '연결 끊김',
+    text: !connected ? '연결 끊김' : step < 0 ? label : `${label}, ${STAGES[step].label}`,
     lamp: connected && tone !== 'idle' ? tone : null,
-    working: connected && ['RUNNING', 'TEST_RUNNING'].includes(reportedState),
-    // 설비는 제품마다 좌측을 먼저 체결한다. 좌측만 끝났으면 우측 차례다
-    side: connected && reportedState === 'RUNNING' && halfway ? 'R' : null,
-    step: -1,
-    marks: product && { L: product.leftResult, R: product.rightResult },
+    working,
+    side,
+    step: side ? step : -1, // 자리를 모르면 단계는 글로만 쓴다
+    marks: side === 'L' ? { L: null, R: null } : product && { L: product.leftResult, R: product.rightResult },
     fault: incident && { side: spot?.side ?? null, tone: nok ? 'bad' : 'warn', step: stageOf(spot?.stage) },
     flash: incident?.status === 'NEW'
   }

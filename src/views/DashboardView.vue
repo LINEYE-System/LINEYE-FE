@@ -51,6 +51,7 @@ const kpis = computed(() => {
   const { runCounts: runs, spcCounts: spc } = stats
   const connected = machines.value.filter((m) => online.value.includes(m.id))
   const inState = (reportedState) => connected.filter((m) => m.reportedState === reportedState).length
+  const testing = inState('TEST_RUNNING')
   const unclaimed = open.value.filter((i) => i.status === 'NEW').length
   const runList = (query) => ({ path: '/runs', query: { ...period.value, ...query } })
   return [
@@ -58,7 +59,9 @@ const kpis = computed(() => {
       label: '가동 설비',
       value: machines.value.length ? inState('RUNNING') : '–',
       unit: machines.value.length ? `/ ${machines.value.length}대` : '',
-      note: machines.value.length ? `이상 정지 ${inState('FAULT_STOPPED')}, 연결 끊김 ${machines.value.length - connected.length}` : '설비 상태를 받기 전'
+      note: machines.value.length
+        ? `${testing ? `시험 가동 ${testing}, ` : ''}이상 정지 ${inState('FAULT_STOPPED')}, 연결 끊김 ${machines.value.length - connected.length}`
+        : '설비 상태를 받기 전'
     },
     { label: '체결 작업', value: count(runs.total), unit: '건', note: `OK ${count(runs.ok)}건`, to: runList() },
     {

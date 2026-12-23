@@ -27,11 +27,14 @@ const route = useRoute()
 const state = usePolling(
   async () => {
     const detail = await api.incident(props.incidentId)
-    const [linked, machine] = await Promise.all([
+    const { machineId } = detail.incident
+    // 설비 상태나 시험 가동을 못 받아도 대응 건은 보여 준다
+    const [linked, machine, tests] = await Promise.all([
       fetchLinkedProducts(props.incidentId, detail.relatedProductCount),
-      api.machine(detail.incident.machineId).catch(() => state.data?.machine ?? null) // 설비 상태를 못 받아도 대응 건은 보여 준다
+      api.machine(machineId).catch(() => state.data?.machine ?? null),
+      api.testSessions(machineId, { alertId: props.incidentId, size: 100 }).then((page) => page.items).catch(() => state.data?.tests ?? null)
     ])
-    return { ...detail, linked, machine }
+    return { ...detail, linked, machine, tests }
   },
   { interval: POLL.live }
 )
@@ -53,7 +56,7 @@ const tabs = computed(() => [
   {
     key: 'records',
     label: '조치와 판단',
-    count: state.data.responses.length + state.data.analyses.length + state.data.productionDecisions.length
+    count: state.data.responses.length + state.data.analyses.length + state.data.productionDecisions.length + (state.data.tests?.length ?? 0)
   }
 ])
 const runOf = (alert) => state.data.runs.find((run) => run.runId === alert.runId)

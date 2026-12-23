@@ -6,6 +6,7 @@ import MachineHeader from '@/components/MachineHeader.vue'
 import MachineState from '@/components/MachineState.vue'
 import ProductLink from '@/components/ProductLink.vue'
 import ScrewMark from '@/components/ScrewMark.vue'
+import StageTrack from '@/components/StageTrack.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import { useNow } from '@/composables/useNow'
 import { useOpenIncidents } from '@/composables/useOpenIncidents'
@@ -45,6 +46,7 @@ const todayQuery = () => ({ machineId: props.machineId, from: today(), to: today
             <template v-if="state.data.reportedAt">설비가 <span class="num">{{ fullTime(state.data.reportedAt) }}</span>에 보고한 상태입니다.</template>
             <template v-else>설비가 아직 상태를 보고하지 않았습니다.</template>
           </p>
+          <StageTrack v-if="connected && state.data.currentStage" :stage="state.data.currentStage" class="stage" />
           <p v-else-if="state.data.lastSeenAt" class="note is-warn">
             {{ ago(state.data.lastSeenAt, now) }}부터 설비와 통신이 없습니다. 위 상태는 마지막으로 받은 값이라 지금과 다를 수 있습니다.
           </p>
@@ -135,6 +137,9 @@ const todayQuery = () => ({ machineId: props.machineId, from: today(), to: today
 .state {
   font-size: 20px;
   line-height: 28px;
+}
+.stage {
+  margin-top: 16px;
 }
 .pad {
   margin: 0;

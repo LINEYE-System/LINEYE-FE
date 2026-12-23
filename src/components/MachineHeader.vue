@@ -22,7 +22,8 @@ if (machineIds.value.includes(props.machineId)) lastMachineId.value = props.mach
 const TABS = [
   { key: '', label: '상태' },
   { key: 'spc', label: 'SPC 관리도' },
-  { key: 'control', label: '제어', role: 'QUALITY' } // 명령은 품질 담당자만 보낸다
+  { key: 'control', label: '제어', role: 'QUALITY' }, // 명령은 품질 담당자만 보낸다
+  { key: 'tests', label: '시험 가동' }
 ]
 const pathOf = (id, key) => (key ? `/machines/${id}/${key}` : `/machines/${id}`)
 const tabs = computed(() =>

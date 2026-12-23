@@ -11,7 +11,7 @@ import { useAction } from '@/composables/useAction'
 import { useCommands } from '@/composables/useCommands'
 import { session } from '@/composables/useSession'
 import { toast } from '@/composables/useToast'
-import { hasContinueDecision, nextStep } from '@/lib/incident'
+import { nextStep, recoveryBasis } from '@/lib/incident'
 import { COMMAND, ROLE } from '@/lib/labels'
 import { commandBlocker } from '@/lib/machine'
 
@@ -26,6 +26,12 @@ const dialog = ref(null)
 const { pending } = useCommands(incident.value.machineId)
 const canStop = computed(() => session.user.role === 'QUALITY' && !pending.value && !commandBlocker('STOP', props.detail.machine))
 const stopping = ref(false)
+/** 조치가 승인된 이상 정지 설비는 시험 가동을 거쳐 재가동한다. 두 명령은 제어 화면에서 보낸다 */
+const recovery = computed(() => {
+  const { machine, tests } = props.detail
+  if (session.user.role !== 'QUALITY' || pending.value || !tests || commandBlocker('TEST', machine, { incident: incident.value })) return null
+  return tests.some((test) => test.eligibleForResume) ? COMMAND.RESUME.label : COMMAND.TEST.label
+})
 watch(pending, (current, before) => before && !current && emit('changed'))
 
 const claim = useAction(
@@ -63,13 +69,14 @@ const hasAction = computed(() => can('CLAIM') || can('CLOSE') || primary.value)
 
 const conditions = computed(() => {
   const held = props.detail.linked.filter((p) => p.status === 'HOLD').length
-  const decided = hasContinueDecision(props.detail)
+  const basis = recoveryBasis(props.detail)
+  const unknown = !basis && !props.detail.tests // 시험 가동 결과를 받지 못했다
   return [
     { label: '조치 보고 승인', met: ['REVIEWED', 'CLOSED'].includes(incident.value.status) },
     {
       label: '마지막 경보 뒤 시험 가동 통과 또는 생산 지속 판단',
-      met: decided || null, // null은 화면에서 알 수 없다는 뜻이다
-      note: decided ? '' : '시험 가동 결과는 여기서 볼 수 없습니다. 종료를 요청하면 서버가 확인합니다.'
+      met: unknown ? null : Boolean(basis), // null은 화면에서 알 수 없다는 뜻이다
+      note: unknown ? '시험 가동 결과를 받지 못했습니다. 종료를 요청하면 서버가 확인합니다.' : basis
     },
     { label: '보류 제품 처리', met: held === 0, link: held ? `${held}개 남음` : '' }
   ]
@@ -136,6 +143,7 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
         <p><MachineState :machine="detail.machine" /></p>
         <p v-if="pending" class="note" role="status">{{ COMMAND[pending.command].label }} 명령의 설비 응답을 기다리는 중입니다.</p>
         <button v-if="canStop" class="btn danger wide" type="button" @click="stopping = true">{{ COMMAND.STOP.label }}</button>
+        <RouterLink v-if="recovery" :to="`/machines/${incident.machineId}/control`" class="btn wide">제어 화면에서 {{ recovery }}</RouterLink>
       </div>
       <p v-else class="small muted">설비 상태를 불러오지 못했습니다.</p>
     </section>
@@ -168,7 +176,7 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
   >
     <p class="sub">{{ active.text }}</p>
   </ReasonDialog>
-  <CommandDialog v-if="stopping" :machine="detail.machine" command="STOP" @close="stopping = false" @conflict="emit('changed')" />
+  <CommandDialog v-if="stopping" :machine="detail.machine" command="STOP" :link="{ alertId: incident.id }" @close="stopping = false" @conflict="emit('changed')" />
 </template>
 
 <style scoped>

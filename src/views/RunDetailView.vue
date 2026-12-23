@@ -103,7 +103,7 @@ const metrics = computed(() =>
             <dt>설비</dt><dd><RouterLink :to="`/machines/${run.machineId}`" class="link">{{ run.machineId }}</RouterLink></dd>
             <dt>제품</dt><dd><ProductLink :product-id="run.productId" class="link" /></dd>
             <dt>위치</dt><dd>{{ POSITION[run.position] }}</dd>
-            <dt>구분</dt><dd>{{ MODE[run.mode] }}<span v-if="run.testSessionId" class="num"> #{{ run.testSessionId }}</span></dd>
+            <dt>구분</dt><dd>{{ MODE[run.mode] }} <RouterLink v-if="run.testSessionId" :to="`/machines/${run.machineId}/tests/${run.testSessionId}`" class="link num">#{{ run.testSessionId }}</RouterLink></dd>
             <dt>시작</dt><dd class="num">{{ fullTime(run.startedAt) }}</dd>
             <dt>종료</dt><dd class="num">{{ fullTime(run.endedAt) }}</dd>
             <dt>서버 수신</dt><dd class="num">{{ fullTime(run.receivedAt) }}</dd>

@@ -5,10 +5,16 @@ const SILENT_MS = 30_000
 
 export const isConnected = ({ lastSeenAt }, now = Date.now()) => Boolean(lastSeenAt) && now - new Date(lastSeenAt) < SILENT_MS
 
-/** 이 명령을 지금 보낼 수 없는 이유. 보낼 수 있으면 null이다. 서버의 MachineCommandService와 같은 규칙이다 */
-export function commandBlocker(command, { reportedState }) {
+/**
+ * 이 명령을 지금 보낼 수 없는 이유. 보낼 수 있으면 null이다. 명세 A32의 조건과 같다.
+ * incident는 이 설비의 진행 중인 대응 건, passed는 재가동 근거로 쓸 수 있는 시험 가동(eligibleForResume)이 있는지다.
+ */
+export function commandBlocker(command, { reportedState }, { incident = null, passed = false } = {}) {
   const running = ['RUNNING', 'TEST_RUNNING'].includes(reportedState)
   if (command === 'STOP') return running ? null : '가동 중인 설비만 중단할 수 있습니다.'
-  if (reportedState === 'STOPPED') return null
-  return running ? '이미 가동 중입니다.' : '이상 정지한 설비는 바로 가동할 수 없습니다. 조치하고 시험 가동을 통과해야 합니다.'
+  if (running) return '이미 가동 중입니다.'
+  if (command === 'START') return reportedState === 'STOPPED' ? null : '이상 정지한 설비는 시험 가동을 통과한 뒤 재가동해야 합니다.'
+  if (command === 'RESUME') return passed ? null : '마지막 경보 뒤에 통과한 시험 가동이 있어야 합니다.'
+  if (reportedState !== 'FAULT_STOPPED') return '이상 정지한 설비만 시험 가동할 수 있습니다.'
+  return incident?.status === 'REVIEWED' ? null : '조치 보고가 승인된 대응 건이 있어야 합니다.'
 }

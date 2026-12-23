@@ -12,19 +12,23 @@ const NEXT = {
 export const nextStep = (status) => NEXT[status] ?? null
 
 /**
- * 마지막 경보 뒤에 생산 지속 판단이 있는지. 그 전의 판단은 종료 근거가 되지 않는다.
- * 다른 근거인 시험 가동 통과는 조회 API(A39)가 아직 없어 화면에서 알 수 없고, 종료를 요청할 때 서버가 확인한다.
+ * 설비가 다시 생산해도 된다는 근거. 마지막 경보보다 뒤에 나온 것만 인정한다. 서버의 종료 조건(A10)과 같은 규칙이다.
+ * tests는 이 대응 건의 시험 가동 목록이고, 받지 못했으면 null이다.
  */
-export const hasContinueDecision = ({ incident, productionDecisions }) =>
-  productionDecisions.some(({ decidedAt }) => new Date(decidedAt) > new Date(incident.lastAt))
+export function recoveryBasis({ incident, productionDecisions, tests }) {
+  const isLater = (time) => new Date(time) > new Date(incident.lastAt)
+  if (tests?.some((test) => test.status === 'PASSED' && isLater(test.endedAt))) return '시험 가동 통과'
+  if (productionDecisions.some((decision) => isLater(decision.decidedAt))) return '생산 지속 판단'
+  return null
+}
 
 /** 접수 → 조치 보고 → 보고 검토 → 설비 확인 → 제품 처리 → 종료 */
-export function progress({ incident, productionDecisions, heldCount }) {
+export function progress({ incident, productionDecisions, tests, heldCount }) {
   const { status } = incident
   const reported = ['SUBMITTED', 'REVIEWED', 'CLOSED'].includes(status)
   const reviewed = ['REVIEWED', 'CLOSED'].includes(status)
   const closed = status === 'CLOSED'
-  const decided = hasContinueDecision({ incident, productionDecisions })
+  const basis = recoveryBasis({ incident, productionDecisions, tests })
 
   return [
     {
@@ -52,8 +56,8 @@ export function progress({ incident, productionDecisions, heldCount }) {
       key: 'recover',
       label: '설비 확인',
       role: 'QUALITY',
-      done: closed || decided,
-      detail: decided ? '생산 지속 판단' : closed ? '확인됨' : '시험·지속 판단 전'
+      done: closed || Boolean(basis),
+      detail: basis ?? (closed ? '확인됨' : tests ? '시험·지속 판단 전' : '시험 결과 모름')
     },
     {
       key: 'products',

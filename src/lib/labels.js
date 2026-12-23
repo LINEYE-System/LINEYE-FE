@@ -16,7 +16,9 @@ export const STAGES = [
 
 export const COMMAND = {
   START: { label: '가동 시작', text: '설비가 정규 생산을 시작합니다.' },
-  STOP: { label: '가동 중단', text: '만들고 있는 제품의 체결을 끝낸 뒤 멈춥니다.' }
+  STOP: { label: '가동 중단', text: '만들고 있는 제품의 체결을 끝낸 뒤 멈춥니다. 시험 가동 중이면 시험도 중단됩니다.' },
+  TEST: { label: '시험 가동', text: '조치가 효과가 있었는지 정해진 횟수만큼 시험으로 체결합니다. 시험 제품은 생산 통계에 넣지 않습니다.' },
+  RESUME: { label: '재가동', text: '통과한 시험 가동을 근거로 정규 생산을 다시 시작합니다. 제품 보류는 풀리지 않습니다.' }
 }
 
 export const COMMAND_STATUS = {
@@ -24,6 +26,14 @@ export const COMMAND_STATUS = {
   APPLIED: { label: '적용됨', tone: 'ok' },
   FAILED: { label: '적용 안 됨', tone: 'bad' },
   TIMED_OUT: { label: '응답 시간 초과', tone: 'warn' }
+}
+
+export const TEST_STATUS = {
+  PENDING: { label: '시작 대기', tone: 'idle' },
+  RUNNING: { label: '진행 중', tone: 'info' },
+  PASSED: { label: '통과', tone: 'ok' },
+  FAILED: { label: '실패', tone: 'bad' },
+  CANCELLED: { label: '중단', tone: 'idle' }
 }
 
 export const INCIDENT_STATUS = {
