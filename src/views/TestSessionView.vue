@@ -52,10 +52,8 @@ const runList = computed(() => {
   return { path: '/runs', query: { mode: 'TEST', machineId: props.machineId, from: today(startedAt), to: today(endedAt ?? Date.now()) } }
 })
 
-const canResume = computed(
-  () => isQuality && !pending.value && !commandBlocker('RESUME', test.value.machine, { passed: test.value.eligibleForResume })
-)
-const resuming = ref(false)
+const canStart = computed(() => isQuality && !pending.value && test.value.eligibleForResume && !commandBlocker('START', test.value.machine))
+const starting = ref(false)
 </script>
 
 <template>
@@ -137,7 +135,7 @@ const resuming = ref(false)
           <div class="todo">
             <p><MachineState :machine="test.machine" /></p>
             <p v-if="pending" class="note" role="status">{{ COMMAND[pending.command].label }} 명령의 설비 응답을 기다리는 중입니다.</p>
-            <button v-if="canResume" class="btn primary wide" type="button" @click="resuming = true">재가동 요청</button>
+            <button v-if="canStart" class="btn primary wide" type="button" @click="starting = true">{{ COMMAND.START.label }} 요청</button>
             <RouterLink v-if="isQuality" :to="`/machines/${machineId}/control`" class="btn wide">설비 제어로 이동</RouterLink>
           </div>
         </section>
@@ -146,11 +144,10 @@ const resuming = ref(false)
   </ListState>
 
   <CommandDialog
-    v-if="resuming"
+    v-if="starting"
     :machine="test.machine"
-    command="RESUME"
-    :link="{ alertId: test.session.alertId, testSessionId }"
-    @close="resuming = false"
+    command="START"
+    @close="starting = false"
     @conflict="state.reload({ quiet: true })"
   />
 </template>

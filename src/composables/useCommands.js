@@ -9,7 +9,7 @@ import { toast } from './useToast'
 
 const KEY = 'lineye-commands'
 const LIMIT = 30
-const list = reactive(JSON.parse(sessionStorage.getItem(KEY) ?? '[]'))
+const list = reactive(JSON.parse(sessionStorage.getItem(KEY) ?? '[]').filter(({ command }) => COMMAND[command])) // 없어진 명령의 기록은 버린다
 watch(list, () => sessionStorage.setItem(KEY, JSON.stringify(list)), { deep: true })
 
 const following = new Set()

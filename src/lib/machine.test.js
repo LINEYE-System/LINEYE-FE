@@ -20,14 +20,20 @@ describe('설비 명령', () => {
     expect(allowed('STOP')).toEqual(['RUNNING', 'TEST_RUNNING'])
   })
 
-  it('시험 가동은 이상 정지한 설비의 조치 보고가 승인된 뒤에만 한다', () => {
+  it('시험 가동은 멈춘 설비의 조치 보고가 승인된 뒤에만 한다', () => {
     expect(allowed('TEST')).toEqual([])
     expect(allowed('TEST', { incident: { status: 'SUBMITTED' } })).toEqual([])
-    expect(allowed('TEST', { incident: { status: 'REVIEWED' } })).toEqual(['FAULT_STOPPED'])
+    expect(allowed('TEST', { incident: { status: 'REVIEWED' } })).toEqual(['STOPPED', 'FAULT_STOPPED'])
   })
 
-  it('재가동은 통과한 시험 가동이 있을 때만 한다', () => {
-    expect(allowed('RESUME', { incident: { status: 'REVIEWED' } })).toEqual([])
-    expect(allowed('RESUME', { passed: true })).toEqual(['STOPPED', 'FAULT_STOPPED'])
+  it('이상 대응 중인 설비는 시험 가동을 통과해야 다시 가동한다', () => {
+    expect(allowed('START', { incident: { status: 'SUBMITTED' }, passed: true })).toEqual([])
+    expect(allowed('START', { incident: { status: 'REVIEWED' }, passed: false })).toEqual([])
+    expect(allowed('START', { incident: { status: 'REVIEWED' }, passed: true })).toEqual(['STOPPED'])
+  })
+
+  it('시험 결과를 받지 못했으면 가동을 막지 않고 서버가 판단하게 한다', () => {
+    expect(allowed('START', { incident: { status: 'REVIEWED' }, passed: null })).toEqual(['STOPPED'])
+    expect(allowed('START', { incident: { status: 'NEW' }, passed: null })).toEqual([])
   })
 })
