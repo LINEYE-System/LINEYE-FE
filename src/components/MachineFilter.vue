@@ -1,9 +1,11 @@
 <script setup>
+import { computed } from 'vue'
 import FilterSelect from './FilterSelect.vue'
-import { MACHINE_IDS } from '@/lib/labels'
+import { machineIds, useMachines } from '@/composables/useMachines'
 
 const model = defineModel({ type: String, required: true })
-const options = MACHINE_IDS.map((id) => ({ value: id, label: id }))
+useMachines({ interval: 0 })
+const options = computed(() => machineIds.value.map((id) => ({ value: id, label: id })))
 </script>
 
 <template>

@@ -6,6 +6,14 @@ export const MACHINE_STATE = {
   TEST_RUNNING: { label: '시험 가동', tone: 'info' }
 }
 
+/** 체결 한 번의 네 단계. key는 설비가 보내는 이름이다 */
+export const STAGES = [
+  { key: 'Finding', label: '위치 탐색' },
+  { key: 'Thread forming', label: '나사산 성형' },
+  { key: 'Pre-tightening', label: '예비 체결' },
+  { key: 'Tightening', label: '최종 체결' }
+]
+
 export const COMMAND = {
   START: { label: '가동 시작', text: '설비가 정규 생산을 시작합니다.' },
   STOP: { label: '가동 중단', text: '만들고 있는 제품의 체결을 끝낸 뒤 멈춥니다.' }
@@ -15,7 +23,7 @@ export const COMMAND_STATUS = {
   PENDING: { label: '설비 응답 대기', tone: 'info' },
   APPLIED: { label: '적용됨', tone: 'ok' },
   FAILED: { label: '적용 안 됨', tone: 'bad' },
-  UNKNOWN: { label: '확인 필요', tone: 'warn' }
+  TIMED_OUT: { label: '응답 시간 초과', tone: 'warn' }
 }
 
 export const INCIDENT_STATUS = {
@@ -79,7 +87,7 @@ export const ROLE = { PRODUCTION: '생산 담당자', QUALITY: '품질관리 담
 export const POSITION = { L: '좌측', R: '우측' }
 export const MODE = { PRODUCTION: '정규 생산', TEST: '시험 가동' }
 
-/** 가상 설비는 8대로 고정이다(산출물 기준). 설비 목록 API(A02)가 생기면 그 응답으로 바꿀 수 있다 */
+/** 산출물에 정한 가상 설비 8대. 설비 목록(A02)을 받기 전에만 쓴다. 화면에서는 useMachines의 machineIds를 쓴다 */
 export const MACHINE_IDS = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08']
 
 export const optionsOf = (map) => Object.entries(map).map(([value, { label }]) => ({ value, label }))

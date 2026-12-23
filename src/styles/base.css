@@ -323,7 +323,7 @@ input[type='checkbox'] {
   padding: 8px 12px;
   border-bottom: 1px solid var(--hairline);
 }
-.table tr:last-child td {
+.table tbody tr:last-child :is(th, td) {
   border-bottom: 0;
 }
 .table th:first-child,

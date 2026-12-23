@@ -16,7 +16,9 @@ export default defineConfig(({ mode }) => {
     preview: { proxy },
     build: {
       // 한글 글꼴은 글자 범위마다 나뉜 파일이라 쓰는 것만 받는다. CSS에 끼워 넣으면 전부 받게 된다
-      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined)
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+      // 체결 라인의 three.js는 넓은 화면의 대시보드에서만 따로 받는다
+      chunkSizeWarningLimit: 650
     },
     test: { include: ['src/**/*.test.js'] }
   }

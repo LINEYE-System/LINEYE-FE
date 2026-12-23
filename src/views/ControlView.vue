@@ -25,8 +25,6 @@ const { history, pending } = useCommands(props.machineId)
 watch(pending, (current, before) => before && !current && state.reload({ quiet: true }))
 
 const waited = computed(() => Math.max(0, Math.round((now.value - new Date(pending.value.requestedAt)) / 1000)))
-// 오래 답이 없으면 버튼을 다시 연다. 아직 처리 중인 명령이 있으면 서버가 409로 막는다
-const waiting = computed(() => Boolean(pending.value) && waited.value < 30)
 const asking = ref(null)
 </script>
 
@@ -42,8 +40,8 @@ const asking = ref(null)
         </div>
         <div v-if="pending" class="note waiting" role="status">
           <strong>{{ COMMAND[pending.command].label }} 명령의 응답을 기다리는 중입니다 <span class="num" aria-live="off">({{ waited }}초)</span></strong>
-          <p v-if="connected">설비가 적용했다고 답하기 전까지 상태는 바뀌지 않습니다.</p>
-          <p v-else>설비와 연결이 끊겨 있습니다. 다시 연결되면 설비가 명령을 가져가 실행합니다.</p>
+          <p v-if="connected">설비가 답하기 전까지 상태는 바뀌지 않고, 다른 명령도 보낼 수 없습니다.</p>
+          <p v-else>설비와 연결이 끊겨 있습니다. 다시 연결되면 설비가 명령을 가져가 실행하고, 그때까지 다른 명령은 보낼 수 없습니다.</p>
         </div>
       </section>
 
@@ -64,7 +62,7 @@ const asking = ref(null)
               class="btn"
               :class="{ danger: command === 'STOP' }"
               type="button"
-              :disabled="waiting || Boolean(commandBlocker(command, state.data))"
+              :disabled="Boolean(pending || commandBlocker(command, state.data))"
               @click="asking = command"
             >
               {{ item.label }} 요청

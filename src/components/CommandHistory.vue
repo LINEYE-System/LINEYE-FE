@@ -11,14 +11,17 @@ defineProps({ history: { type: Array, required: true } })
     <h2 class="pad">이 탭에서 보낸 명령</h2>
     <div v-if="history.length" class="table-wrap">
       <table class="table">
-        <thead><tr><th scope="col">요청 시각</th><th scope="col">명령</th><th scope="col">결과</th><th scope="col">설비가 보고한 상태</th><th scope="col">사유</th></tr></thead>
+        <thead><tr><th scope="col">요청 시각</th><th scope="col">명령</th><th scope="col">결과</th><th scope="col">설비 응답</th><th scope="col">요청 사유</th></tr></thead>
         <tbody>
           <tr v-for="entry in history" :key="entry.requestedAt">
             <td class="nowrap num">{{ fullTime(entry.requestedAt) }}</td>
             <td class="nowrap">{{ COMMAND[entry.command].label }}</td>
-            <td><StatusTag :of="COMMAND_STATUS" :value="entry.status" /></td>
+            <td>
+              <StatusTag :of="COMMAND_STATUS" :value="entry.status" />
+              <p v-if="entry.failureReason" class="small sub">{{ entry.failureReason }}</p>
+            </td>
             <td class="nowrap">
-              <template v-if="entry.reportedState">{{ MACHINE_STATE[entry.reportedState].label }}, <span class="num">{{ clock(entry.reportedAt) }}</span></template>
+              <template v-if="entry.ackAt"><span class="num">{{ clock(entry.ackAt) }}</span>, {{ MACHINE_STATE[entry.reportedState].label }}</template>
               <span v-else class="muted">–</span>
             </td>
             <td class="text sub">{{ entry.reason }}</td>

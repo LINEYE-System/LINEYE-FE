@@ -3,7 +3,7 @@ import { onSessionExpired } from '@/api/http'
 import { endSession, restoreSession, session } from '@/composables/useSession'
 import AppShell from '@/components/AppShell.vue'
 
-const HOME = '/alerts' // 대시보드(S01)가 생기면 여기만 바꾼다
+const HOME = '/dashboard'
 const page = (path, title, component, props) => ({ path, component, props, meta: { title } })
 
 export const router = createRouter({
@@ -16,9 +16,11 @@ export const router = createRouter({
       component: AppShell,
       children: [
         { path: '', redirect: HOME },
+        page('dashboard', '대시보드', () => import('@/views/DashboardView.vue')),
         page('machines/:machineId', '설비', () => import('@/views/MachineView.vue'), true),
         page('machines/:machineId/control', '설비 제어', () => import('@/views/ControlView.vue'), true),
         page('runs', '체결 이력', () => import('@/views/RunListView.vue')),
+        page('runs/:runId', '체결 상세', () => import('@/views/RunDetailView.vue'), true),
         page('alerts', '이상 대응', () => import('@/views/IncidentListView.vue')),
         page('alerts/:incidentId', '이상 대응 상세', () => import('@/views/IncidentDetailView.vue'), true),
         page('products', '제품 품질', () => import('@/views/ProductListView.vue')),

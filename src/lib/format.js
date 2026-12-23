@@ -7,16 +7,19 @@ export const count = (value) => (value === null || value === undefined ? EMPTY :
 export const percent = (ratio) => (ratio === null || ratio === undefined ? EMPTY : `${(ratio * 100).toFixed(2)}%`)
 
 export const METRICS = {
-  FINAL_TORQUE: { label: '최종 토크', unit: 'Nm', digits: 3 },
-  FINAL_ANGLE: { label: '최종 회전각', unit: '°', digits: 2 },
-  TOTAL_TIME: { label: '전체 체결 시간', unit: 's', digits: 2 }
+  FINAL_TORQUE: { label: '최종 토크', unit: 'Nm', digits: 3, field: 'finalTorqueNm' },
+  FINAL_ANGLE: { label: '최종 회전각', unit: '°', digits: 2, field: 'finalAngleDeg' },
+  TOTAL_TIME: { label: '전체 체결 시간', unit: 's', digits: 2, field: 'totalTimeSec' }
 }
 
-/** 측정값과 단위. 결측은 0이 아니라 '–' */
+/** 결측은 0이 아니라 '–' */
+export const fixed = (value, digits) => (value === null || value === undefined ? EMPTY : value.toFixed(digits))
+
+/** 측정값과 단위 */
 export function measure(metric, value) {
   const { digits, unit } = METRICS[metric]
-  if (value === null || value === undefined) return EMPTY
-  return `${value.toFixed(digits)}${unit === '°' ? '' : ' '}${unit}`
+  const number = fixed(value, digits)
+  return number === EMPTY ? number : `${number}${unit === '°' ? '' : ' '}${unit}`
 }
 
 export const metricNames = (metrics) => metrics.map((m) => METRICS[m].label).join(', ')
