@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChartColumn, ClipboardPen, Drill, ListOrdered, Menu, PackageCheck, ScanSearch, Siren, X } from '@lucide/vue'
+import { ChartColumn, ClipboardPen, Drill, LayoutDashboard, ListOrdered, Menu, PackageCheck, ScanSearch, Siren, X } from '@lucide/vue'
 import BrandLogo from './BrandLogo.vue'
 import { ROLE } from '@/lib/labels'
 import { useAction } from '@/composables/useAction'
@@ -17,6 +17,7 @@ const groups = computed(() => [
   {
     label: '공정 관제',
     items: [
+      { to: '/dashboard', label: '대시보드', icon: LayoutDashboard },
       { to: `/machines/${lastMachineId.value}`, label: '설비', icon: Drill, active: /^\/machines/ },
       { to: '/runs', label: '체결 이력', icon: ListOrdered }
     ]

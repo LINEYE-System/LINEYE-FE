@@ -6,16 +6,15 @@ import MachineState from './MachineState.vue'
 import PageHeader from './PageHeader.vue'
 import TabNav from './TabNav.vue'
 import { lastMachineId } from '@/composables/useMachineId'
-import { useMachines } from '@/composables/useMachines'
+import { machineIds, useMachines } from '@/composables/useMachines'
 import { session } from '@/composables/useSession'
-import { MACHINE_IDS } from '@/lib/labels'
 
 const props = defineProps({
   machineId: { type: String, required: true },
   tab: { type: String, required: true },
   state: { type: Object, required: true }
 })
-if (MACHINE_IDS.includes(props.machineId)) lastMachineId.value = props.machineId
+if (machineIds.value.includes(props.machineId)) lastMachineId.value = props.machineId
 
 // SPC 관리도(S02-SPC)와 시험 가동(S08)이 생기면 여기에 탭을 더한다
 const TABS = [
@@ -26,8 +25,8 @@ const isQuality = session.user.role === 'QUALITY'
 const pathOf = (id, key) => (key ? `/machines/${id}/${key}` : `/machines/${id}`)
 const tabs = computed(() => TABS.map((tab) => ({ ...tab, to: pathOf(props.machineId, tab.key) })))
 
-const machines = useMachines()
-const machineOf = (id) => (id === props.machineId && props.state.data) || machines.value[id]
+const { machines } = useMachines()
+const machineOf = (id) => (id === props.machineId && props.state.data) || machines.value.find((m) => m.id === id)
 </script>
 
 <template>
@@ -35,7 +34,7 @@ const machineOf = (id) => (id === props.machineId && props.state.data) || machin
     <template #beside>
       <span v-if="state.data" class="sub">{{ state.data.name }}</span>
       <nav class="switcher" aria-label="설비 선택">
-        <RouterLink v-for="id in MACHINE_IDS" :key="id" :to="pathOf(id, tab)" class="num" :aria-current="id === machineId ? 'page' : undefined">
+        <RouterLink v-for="id in machineIds" :key="id" :to="pathOf(id, tab)" class="num" :aria-current="id === machineId ? 'page' : undefined">
           <MachineState v-if="machineOf(id)" :machine="machineOf(id)" lamp-only />{{ id }}
         </RouterLink>
       </nav>

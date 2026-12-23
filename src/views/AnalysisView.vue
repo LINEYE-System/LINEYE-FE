@@ -11,11 +11,12 @@ import PaginationBar from '@/components/PaginationBar.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import { useAction } from '@/composables/useAction'
+import { machineIds } from '@/composables/useMachines'
 import { useNow } from '@/composables/useNow'
 import { useOpenIncidents } from '@/composables/useOpenIncidents'
 import { usePolling } from '@/composables/usePolling'
 import { session } from '@/composables/useSession'
-import { ANALYSIS_STATUS, INCIDENT_STATUS, MACHINE_IDS, POSITION } from '@/lib/labels'
+import { ANALYSIS_STATUS, INCIDENT_STATUS, POSITION } from '@/lib/labels'
 import { fullTime, shortTime } from '@/lib/time'
 
 const route = useRoute()
@@ -90,7 +91,7 @@ const isAiFailure = computed(() => [502, 504].includes(request.error?.status))
           <div class="pair">
             <FormField v-slot="{ id }" label="설비" :error="request.error?.field('machineId')">
               <select :id="id" v-model="form.machineId" class="select">
-                <option v-for="machine in MACHINE_IDS" :key="machine">{{ machine }}</option>
+                <option v-for="machine in machineIds" :key="machine">{{ machine }}</option>
               </select>
             </FormField>
             <FormField v-slot="{ id }" label="대응 건 (선택)" :error="request.error?.field('alertId')">

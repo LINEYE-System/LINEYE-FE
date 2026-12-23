@@ -13,6 +13,7 @@ export const clock = show((p) => `${p.hour}:${p.minute}:${p.second}`)
 export const shortTime = show((p) => `${p.month}.${p.day} ${p.hour}:${p.minute}`)
 export const fullTime = show((p) => `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}:${p.second}`)
 export const dayLabel = show((p) => `${p.month}.${p.day} ${p.weekday}`)
+export const dayTitle = show((p) => `${Number(p.month)}월 ${Number(p.day)}일 ${p.weekday}요일`)
 export const hourLabel = show((p) => `${p.hour}시`)
 
 /** 한국 시간 기준 오늘, 'YYYY-MM-DD' */
