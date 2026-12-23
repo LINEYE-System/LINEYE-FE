@@ -18,7 +18,7 @@ npm run dev                   # http://localhost:5173
 
 - 로그인은 BE README의 테스트 계정(`prod01`, `prod02`, `quality01`)으로 합니다.
 - 개발 서버가 `/api` 요청을 `http://localhost:8080`으로 전달합니다. 백엔드 주소가 다르면 `.env.example`을 `.env`로 복사해 `API_TARGET`을 바꿉니다.
-- 설비 제어까지 확인하려면 [LINEYE-equipment](https://github.com/LINEYE-System/LINEYE-equipment)의 가상 설비도 켭니다. 꺼져 있으면 설비가 "연결 끊김"으로 보이고, 보낸 명령은 설비가 다시 연결될 때까지 기다립니다.
+- 설비 제어와 SPC 관리도까지 확인하려면 [LINEYE-equipment](https://github.com/LINEYE-System/LINEYE-equipment)의 가상 설비도 켭니다. 꺼져 있으면 설비가 "연결 끊김"으로 보이고, 보낸 명령은 설비가 다시 연결될 때까지 기다립니다. 관리도에는 지금 기준값으로 평가한 작업만 나오기 때문에 시드 데이터만으로는 비어 있습니다.
 - 로그인 쿠키는 탭끼리 같이 쓰기 때문에 한 브라우저에서는 한 계정만 쓸 수 있습니다. 생산·품질 담당자를 같이 확인하려면 시크릿 창을 하나 더 엽니다.
 
 ### 2. BE에 아직 없는 기능 확인
@@ -27,7 +27,7 @@ npm run dev                   # http://localhost:5173
 npm run dev:mock              # http://localhost:5173, BE도 켜져 있어야 합니다
 ```
 
-- SPC 관리도와 시험 가동은 BE에 API가 아직 없습니다. `npm run dev`에서는 "아직 서버에 없는 기능입니다"라고 나오고, `npm run dev:mock`에서는 연습용 서버가 그 API만 대신 답합니다. 나머지는 모두 실제 BE가 답합니다.
+- 시험 가동은 BE에 API가 아직 없습니다. `npm run dev`에서는 "아직 서버에 없는 기능입니다"라고 나오고, `npm run dev:mock`에서는 연습용 서버가 그 API만 대신 답합니다. 나머지는 모두 실제 BE가 답합니다.
 - 연습은 시드 데이터의 M06(이상 정지, 조치 보고 승인)이 편합니다. 설비 제어에서 [시험 가동 요청]을 보내면 약 20초 뒤 통과로 끝나고 [재가동 요청]을 보낼 수 있습니다. 요청 사유에 `실패`라고 쓰면 실패하는 시험을 볼 수 있습니다.
 - 자세한 동작과 BE가 돌려줘야 할 응답은 [mock/README.md](mock/README.md)에 있습니다.
 
@@ -62,7 +62,7 @@ npm run preview               # 빌드 결과 확인 (백엔드가 켜져 있어
 | S05-1 AI 분석               | `/analysis`                        | 질문(생산 담당자), 결과와 근거 숫자, 지난 분석             | A22~A24                     |
 | S05-2 품질 통계             | `/statistics`                      | NOK율·SPC 이상률·폐기율·경보, 일별·시간별 추이             | A25                         |
 
-A04(SPC 관리도), A38·A39(시험 가동)와 A32의 시험 가동·재가동은 BE에 아직 없습니다. 화면은 만들어 두었고, API가 [mock/README.md](mock/README.md)의 모양으로 생기면 고치지 않아도 연결됩니다.
+A38·A39(시험 가동)와 A32의 시험 가동·재가동은 BE에 아직 없습니다. 화면은 만들어 두었고, API가 [mock/README.md](mock/README.md)의 모양으로 생기면 고치지 않아도 연결됩니다.
 
 ## 화면 공통 규칙
 
@@ -89,7 +89,7 @@ BE에 API가 생기면 아래를 정리합니다.
 
 | 생기는 것               | 정리할 곳                                                                                                          |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------|
-| A04, A32, A38, A39      | `src/api/index.js`의 `whenReady`를 걷어 내고 `src/api/readiness.js`, `mock/`, `package.json`의 `dev:mock`을 삭제   |
+| A32, A38, A39           | `src/api/index.js`의 `whenReady`를 걷어 내고 `src/api/readiness.js`, `mock/`, `package.json`의 `dev:mock`을 삭제   |
 | A00b 현재 체결 단계     | 없음. A02·A03 응답에 `currentStage`가 오면 설비 상태와 체결 라인에 단계가 나옴                                     |
 | A01 대시보드            | `src/views/DashboardView.vue`. 지금도 A02, A07, A12, A17, A25로 같은 내용을 보여 주므로 호출 수를 줄이는 정도의 일 |
 

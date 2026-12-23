@@ -1,5 +1,4 @@
 // 연습용 서버. BE에 아직 없는 API만 대신 답하고 나머지 요청은 실제 BE로 넘긴다. npm run dev:mock으로 켠다.
-//   A04 SPC 관리도: BE의 체결 이력(A05)과 실제 기준값으로 계산한다
 //   A32·A37 설비 명령, A38·A39 시험 가동: 꺼져 있는 가상 설비를 대신 움직인다. 켜져 있는 설비의 명령은 BE로 넘긴다
 //     시험 가동은 통과로 끝난다. 요청 사유에 '실패'라고 쓰면 실패로 끝난다
 // 여기서 바뀐 설비 상태와 시험 결과는 메모리에만 있어서 다시 켜면 처음으로 돌아간다.
@@ -12,7 +11,7 @@ const RUN_MS = 1_200 // 시험 체결 한 건
 const TARGET = 10
 const STAGES = ['Finding', 'Thread forming', 'Pre-tightening', 'Tightening']
 const FIELDS = { FINAL_TORQUE: 'finalTorqueNm', FINAL_ANGLE: 'finalAngleDeg', TOTAL_TIME: 'totalTimeSec' }
-/** 정상 체결 70건으로 구한 기준값 [중심, 이동범위 평균]. BE의 V4__spc_baseline.sql과 같다 */
+/** 정상 체결의 [중심, 이동범위 평균]. 시험 체결의 측정값을 이 근처로 만든다. BE의 V4__spc_baseline.sql과 같다 */
 const BASELINES = {
   L: { FINAL_TORQUE: [1.4046, 0.004203], FINAL_ANGLE: [99.325, 11.108696], TOTAL_TIME: [1.84, 0.111594] },
   R: { FINAL_TORQUE: [1.403743, 0.003942], FINAL_ANGLE: [73.957143, 9.456522], TOTAL_TIME: [1.72, 0.101449] }
@@ -37,33 +36,6 @@ const averages = (runs) =>
       return [field, known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null]
     })
   )
-
-// A04 -----------------------------------------------------------------------
-
-function baselineOf(position, metric) {
-  const [cl, mrMean] = BASELINES[position][metric]
-  return { version: 2, cl, ucl: cl + 2.66 * mrMean, lcl: cl - 2.66 * mrMean, mrUcl: 3.267 * mrMean, mrLcl: 0 }
-}
-
-/** values는 작업 순서대로다. 측정값이나 바로 앞 측정값이 없으면 이동범위를 구하지 않는다 */
-function evaluate(values, { ucl, lcl, mrUcl }) {
-  return values.map((value, i) => {
-    const before = values[i - 1] ?? null
-    const mr = value === null || before === null ? null : Math.abs(value - before)
-    return { value, mr, iSignal: value === null ? null : value > ucl || value < lcl, mrSignal: mr === null ? null : mr > mrUcl }
-  })
-}
-
-async function spc({ id, query, ask }) {
-  const { position, metric, from, to, limit = 100, mode = 'PRODUCTION' } = Object.fromEntries(query)
-  if (!BASELINES[position]?.[metric]) throw refuse(400, 'INVALID_INPUT', '위치와 지표를 확인하세요.')
-  const search = (page) => new URLSearchParams({ machineId: id, position, mode, size: 100, page, ...(from && { from }), ...(to && { to }) })
-  const pages = await Promise.all(Array.from({ length: Math.ceil(limit / 100) }, (_, page) => ask(`/runs?${search(page)}`)))
-  const runs = pages.flatMap((page) => page.items).slice(0, limit).reverse() // 최신순으로 받아 작업 순서로 바꾼다
-  const baseline = baselineOf(position, metric)
-  const points = evaluate(runs.map((run) => run[FIELDS[metric]]), baseline).map((point, i) => ({ runId: runs[i].runId, ...point }))
-  return { baseline, points, evaluatedCount: points.filter((point) => point.value !== null).length }
-}
 
 // 꺼져 있는 가상 설비 -----------------------------------------------------------
 
@@ -253,7 +225,6 @@ async function getTest({ id, sub, ask }) {
 const ROUTES = [
   ['GET', /^\/machines$/, async ({ ask }) => ({ machines: (await ask('/machines')).machines.map(stateOf) })],
   ['GET', /^\/machines\/([^/]+)$/, async ({ id, ask }) => stateOf(await ask(`/machines/${id}`))],
-  ['GET', /^\/machines\/([^/]+)\/spc$/, spc],
   ['POST', /^\/machines\/([^/]+)\/commands$/, sendCommand],
   ['GET', /^\/machines\/([^/]+)\/commands\/([^/]+)$/, async ({ id, sub, ask }) => commands.find((c) => c.commandId === sub) ?? ask(`/machines/${id}/commands/${sub}`)],
   ['GET', /^\/machines\/([^/]+)\/test-sessions$/, listTests],

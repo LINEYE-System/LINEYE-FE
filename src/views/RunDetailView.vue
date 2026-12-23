@@ -26,6 +26,10 @@ const metrics = computed(() =>
     evaluation: state.data.evaluations.find((e) => e.metric === key)
   }))
 )
+const chartOf = (metric) => {
+  const { machineId, position, mode } = run.value
+  return { path: `/machines/${machineId}/spc`, query: { position, metric, mode } }
+}
 </script>
 
 <template>
@@ -62,7 +66,7 @@ const metrics = computed(() =>
               </thead>
               <tbody>
                 <tr v-for="{ key, label, value, evaluation } in metrics" :key="key">
-                  <th scope="row" class="nowrap">{{ label }}</th>
+                  <th scope="row" class="nowrap"><RouterLink :to="chartOf(key)" class="link">{{ label }}</RouterLink></th>
                   <td class="right nowrap">{{ measure(key, value) }}</td>
                   <template v-if="evaluation">
                     <td><StatusTag :of="SPC_STATUS" :value="evaluation.iSignal" /></td>
@@ -75,7 +79,7 @@ const metrics = computed(() =>
               </tbody>
             </table>
           </div>
-          <p class="small muted foot">관리한계는 정상 작업에서 구한 범위입니다. 값이 범위를 벗어나거나 직전 작업과 크게 달라지면 이상으로 봅니다.</p>
+          <p class="small muted foot">관리한계는 정상 작업에서 구한 범위입니다. 값이 범위를 벗어나거나 직전 작업과 크게 달라지면 이상으로 봅니다. 지표를 누르면 관리도에서 최근 흐름을 볼 수 있습니다.</p>
         </section>
 
         <section class="card">

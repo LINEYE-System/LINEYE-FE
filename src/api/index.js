@@ -13,7 +13,6 @@ const getPage = async (path, query = {}) => ({ page: query.page ?? 0, size: quer
 const machinePath = (id, rest = '') => `/machines/${encodeURIComponent(id)}${rest}`
 
 // BE에 아직 없는 API. 생기면 whenReady를 걷어 내고 다른 API처럼 바로 부른다
-const SPC = 'SPC 관리도 API(A04)'
 const TESTS = '시험 가동 API(A32, A38, A39)'
 
 export const api = {
@@ -26,7 +25,7 @@ export const api = {
 
   machines: () => get('/machines').then((r) => r.machines), // A02
   machine: (id) => get(machinePath(id)), // A03
-  spc: (id, query) => whenReady(SPC, () => get(machinePath(id, '/spc'), query), () => api.machine(id)), // A04
+  spc: (id, query) => get(machinePath(id, '/spc'), query), // A04
   sendCommand: (id, body) => post(machinePath(id, '/commands'), body), // A32
   command: (id, commandId) => get(machinePath(id, `/commands/${commandId}`)), // A37
   testSession: (id, sessionId) =>

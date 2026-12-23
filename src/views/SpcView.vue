@@ -16,7 +16,7 @@ import { useQueryFilters } from '@/composables/useQueryFilters'
 import { session } from '@/composables/useSession'
 import { METRICS, count, fixed, measure } from '@/lib/format'
 import { MODE, POSITION, SPC_STATUS, optionsOf } from '@/lib/labels'
-import { readPoints, verdict } from '@/lib/spc'
+import { verdict } from '@/lib/spc'
 import { fullTime, toPeriod } from '@/lib/time'
 
 const props = defineProps({ machineId: { type: String, required: true } })
@@ -33,13 +33,13 @@ const state = usePolling(
   async () => {
     const { position, metric, mode, limit, from, to } = filters.value
     const data = await api.spc(props.machineId, { position, metric, mode, limit, ...toPeriod(from, to) })
-    return { ...data, points: readPoints(data.points), position, metric } // 조건을 바꾸는 동안에는 받아 둔 점의 조건으로 그린다
+    return { ...data, position, metric } // 조건을 바꾸는 동안에는 받아 둔 점의 조건으로 그린다
   },
   { interval: POLL.live, source: filters }
 )
 const view = ref('CHART')
 const digits = computed(() => METRICS[state.data.metric].digits)
-const out = computed(() => state.data.points.filter((point) => point.iOut || point.mrOut).length)
+const out = computed(() => state.data.points.filter((point) => point.iSignal || point.mrSignal).length)
 const rows = computed(() => state.data.points.map((point, i) => ({ ...point, order: i + 1 })).reverse())
 
 // 점을 누르면 그 작업의 나머지 지표와 판정을 옆에서 같이 본다
@@ -80,47 +80,53 @@ const runList = computed(() => {
       <section class="card card-pad">
         <div class="card-head">
           <h2>{{ POSITION[state.data.position] }} {{ METRICS[state.data.metric].label }}</h2>
-          <SegmentedControl v-if="state.data.baseline" v-model="view" label="보기 방식" :options="VIEWS" />
+          <SegmentedControl v-if="state.data.points.length" v-model="view" label="보기 방식" :options="VIEWS" />
         </div>
-        <p v-if="!state.data.points.length" class="empty sub">조건에 맞는 작업이 없습니다</p>
-        <template v-else>
-          <p v-if="!state.data.baseline" class="note">이 위치와 지표의 기준값이 없어 관리한계를 그릴 수 없습니다. 측정값만 표로 보여 줍니다.</p>
-          <ControlChart
-            v-if="state.data.baseline && view === 'CHART'"
-            :metric="state.data.metric"
-            :baseline="state.data.baseline"
-            :points="state.data.points"
-            :selected="selected"
-            @select="selected = $event"
-          />
-          <div v-else class="table-wrap scroll" tabindex="0" role="region" aria-label="작업별 측정값">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th scope="col" class="right">순서</th><th scope="col">작업</th><th scope="col" class="right">측정값</th>
-                  <th scope="col" class="right">직전 작업과의 차이</th><th scope="col">평가</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="point in rows" :key="point.runId">
-                  <td class="right">{{ point.order }}</td>
-                  <td><RunLink :run-id="point.runId" /></td>
-                  <td class="right nowrap">{{ measure(state.data.metric, point.value) }}</td>
-                  <td class="right nowrap">{{ measure(state.data.metric, point.mr) }}</td>
-                  <td :class="point.iOut || point.mrOut ? 'warn' : 'muted'">{{ verdict(point, state.data.baseline) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </template>
+        <div v-if="!state.data.baseline" class="empty">
+          <p>기준값이 없어 관리도를 그릴 수 없습니다</p>
+          <p class="sub">정상 작업에서 구한 기준값이 등록되면 볼 수 있습니다. 측정값은 체결 이력에 있습니다.</p>
+        </div>
+        <div v-else-if="!state.data.points.length" class="empty">
+          <p>조건에 맞는 작업이 없습니다</p>
+          <p class="sub">지금 기준({{ state.data.baseline.version }})으로 평가한 작업만 나옵니다. 나머지 작업은 체결 이력에 있습니다.</p>
+        </div>
+        <ControlChart
+          v-else-if="view === 'CHART'"
+          :metric="state.data.metric"
+          :baseline="state.data.baseline"
+          :points="state.data.points"
+          :selected="selected"
+          @select="selected = $event"
+        />
+        <div v-else class="table-wrap scroll" tabindex="0" role="region" aria-label="작업별 측정값">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col" class="right">순서</th><th scope="col">작업</th><th scope="col" class="right">측정값</th>
+                <th scope="col" class="right">직전 작업과의 차이</th><th scope="col">평가</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="point in rows" :key="point.runId">
+                <td class="right">{{ point.order }}</td>
+                <td><RunLink :run-id="point.runId" /></td>
+                <td class="right nowrap">{{ measure(state.data.metric, point.value) }}</td>
+                <td class="right nowrap">{{ measure(state.data.metric, point.mr) }}</td>
+                <td :class="point.iSignal || point.mrSignal ? 'warn' : 'muted'">{{ verdict(point) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <div class="stack">
-        <section class="card card-pad">
-          <div class="card-head"><h2>평가 결과</h2></div>
-          <p class="figure" :class="{ warn: out }">{{ count(out) }}<small>건이 관리한계를 벗어남</small></p>
-          <p class="small muted">작업 {{ count(state.data.points.length) }}건 중 {{ count(state.data.evaluatedCount) }}건 평가</p>
-          <dl v-if="state.data.baseline" class="facts limits">
+        <section v-if="state.data.baseline" class="card card-pad">
+          <div class="card-head"><h2>{{ state.data.points.length ? '평가 결과' : '관리한계' }}</h2></div>
+          <template v-if="state.data.points.length">
+            <p class="figure" :class="{ warn: out }">{{ count(out) }}<small>건이 관리한계를 벗어남</small></p>
+            <p class="small muted">작업 {{ count(state.data.points.length) }}건 중 {{ count(state.data.evaluatedCount) }}건 평가</p>
+          </template>
+          <dl class="facts limits">
             <dt>상한 (UCL)</dt><dd class="num">{{ fixed(state.data.baseline.ucl, digits) }}</dd>
             <dt>중심 (CL)</dt><dd class="num">{{ fixed(state.data.baseline.cl, digits) }}</dd>
             <dt>하한 (LCL)</dt><dd class="num">{{ fixed(state.data.baseline.lcl, digits) }}</dd>
@@ -130,7 +136,7 @@ const runList = computed(() => {
           <p class="small muted">관리한계는 정상 작업에서 구한 범위입니다. 제품의 합격 규격이 아닙니다.</p>
         </section>
 
-        <section class="card card-pad">
+        <section v-if="state.data.points.length" class="card card-pad">
           <div class="card-head">
             <h2>선택한 작업</h2>
             <RouterLink v-if="selected" :to="`/runs/${selected}`" class="link small">체결 상세 보기</RouterLink>
@@ -179,9 +185,6 @@ const runList = computed(() => {
 .limits dd {
   text-align: right;
 }
-.note {
-  margin-bottom: 12px;
-}
 .scroll {
   max-height: 560px;
   overflow: auto;
@@ -192,6 +195,8 @@ const runList = computed(() => {
   background: var(--surface);
 }
 .empty {
+  display: grid;
+  gap: 8px;
   padding: 64px 0;
   text-align: center;
 }
