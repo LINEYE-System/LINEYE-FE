@@ -9,7 +9,7 @@ import { verdict } from '@/lib/spc'
 const props = defineProps({
   metric: { type: String, required: true },
   baseline: { type: Object, required: true },
-  /** readPoints()로 읽은 점. 작업 순서대로다 */
+  /** 작업 순서대로다. 신호(iSignal, mrSignal)는 관리한계를 벗어나면 true다 */
   points: { type: Array, required: true },
   selected: { type: String, default: null }
 })
@@ -28,7 +28,7 @@ const panels = computed(() => {
   return [
     {
       field: 'value',
-      signal: 'iOut',
+      signal: 'iSignal',
       title: '개별값',
       note: `${item.value.label} (${item.value.unit})`,
       height: 300,
@@ -38,7 +38,7 @@ const panels = computed(() => {
     },
     {
       field: 'mr',
-      signal: 'mrOut',
+      signal: 'mrSignal',
       title: '이동범위',
       note: `직전 작업과의 차이 (${item.value.unit})`,
       height: 168,
@@ -51,7 +51,7 @@ const panels = computed(() => {
 const cutOff = computed(() => panels.value.reduce((sum, panel) => sum + panel.cutOff, 0))
 const summary = computed(() => {
   const count = (key) => props.points.filter((point) => point[key]).length
-  return `작업 ${props.points.length}건 중 측정값 이탈 ${count('iOut')}건, 이동범위 이탈 ${count('mrOut')}건`
+  return `작업 ${props.points.length}건 중 측정값 이탈 ${count('iSignal')}건, 이동범위 이탈 ${count('mrSignal')}건`
 })
 
 /** 이탈이 없으면 한계선 가까이로 좁히고, 있으면 그 값까지 보이게 넓힌다 */
@@ -131,7 +131,7 @@ function tipOf({ dataIndex }) {
   return [
     `${item.value.label} ${measure(props.metric, point.value)}`,
     `직전 작업과의 차이 ${measure(props.metric, point.mr)}`,
-    verdict(point, props.baseline)
+    verdict(point)
   ]
 }
 </script>
