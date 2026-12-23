@@ -23,8 +23,9 @@ const state = usePolling(() => api.machine(props.machineId), { interval: POLL.li
 const connected = computed(() => isConnected(state.data, now.value))
 const { history, pending } = useCommands(props.machineId)
 
-// 시험 가동과 재가동은 진행 중인 대응 건에 딸린다
-const { items: open } = useOpenIncidents()
+// 대응 건이 끝나지 않은 설비는 시험 가동을 통과해야 다시 가동할 수 있다
+const { state: openState, items: open } = useOpenIncidents()
+if (openState.data) openState.reload({ quiet: true }) // 15초마다 받는 목록이라, 방금 승인하고 넘어왔으면 예전 상태가 남아 있다
 const incident = computed(() => open.value.find((i) => i.machineId === props.machineId) ?? null)
 const tests = usePolling(
   async () => (incident.value ? (await api.testSessions(props.machineId, { alertId: incident.value.id, size: 100 })).items : []),
@@ -35,22 +36,16 @@ watch(pending, (current, before) => {
   if (before && !current) for (const query of [state, tests]) query.reload({ quiet: true })
 })
 const testing = computed(() => tests.data?.find((test) => ['PENDING', 'RUNNING'].includes(test.status)))
-const passed = computed(() => tests.data?.find((test) => test.eligibleForResume))
-
-const needsTest = (command) => ['TEST', 'RESUME'].includes(command)
-/** 이 명령을 보낼 수 없는 이유 */
-function blockerOf(command) {
-  if (needsTest(command) && tests.error && !tests.data) return tests.error.message
-  return commandBlocker(command, state.data, { incident: incident.value, passed: Boolean(passed.value) })
-}
+const basis = computed(() => tests.data?.find((test) => test.eligibleForResume))
+/** 시험을 했을 수 있는데 결과를 받지 못했다 */
+const unknown = computed(() => incident.value?.status === 'REVIEWED' && Boolean(tests.error) && !tests.data)
+const blockerOf = (command) =>
+  commandBlocker(command, state.data, { incident: incident.value, passed: unknown.value ? null : Boolean(basis.value) })
 
 const waited = computed(() => Math.max(0, Math.round((now.value - new Date(pending.value.requestedAt)) / 1000)))
-// 누른 순간의 근거를 보낸다. 창을 연 사이에 새 경보가 나면 서버가 409로 알려 준다
-const asking = ref(null)
-function ask(command) {
-  const link = needsTest(command) ? { alertId: incident.value.id } : {}
-  if (command === 'RESUME') link.testSessionId = passed.value.id
-  asking.value = { command, link }
+const asking = ref(null) // 확인 창을 연 명령
+function refresh() {
+  for (const query of [state, openState]) query.reload({ quiet: true })
 }
 </script>
 
@@ -77,8 +72,11 @@ function ask(command) {
             진행 중인 <RouterLink :to="`/machines/${machineId}/tests/${testing.id}`" class="link num">시험 가동 #{{ testing.id }}</RouterLink>
             <span class="num"> ({{ testing.completedCount }} / {{ testing.targetCount }}건)</span>
           </li>
-          <li v-else-if="passed">
-            재가동 근거 <RouterLink :to="`/machines/${machineId}/tests/${passed.id}`" class="link num">시험 가동 #{{ passed.id }}</RouterLink> (통과)
+          <li v-else-if="basis">
+            재가동 근거 <RouterLink :to="`/machines/${machineId}/tests/${basis.id}`" class="link num">시험 가동 #{{ basis.id }}</RouterLink> (통과)
+          </li>
+          <li v-else-if="unknown">
+            시험 결과는 <RouterLink :to="{ path: '/runs', query: { mode: 'TEST', machineId } }" class="link">체결 이력</RouterLink>에서 볼 수 있습니다
           </li>
         </ul>
       </section>
@@ -94,6 +92,7 @@ function ask(command) {
               <h3>{{ item.label }}</h3>
               <p class="small sub">{{ item.text }}</p>
               <p v-if="blockerOf(command)" class="small muted">{{ blockerOf(command) }}</p>
+              <p v-else-if="command === 'START' && unknown" class="small muted">시험 결과를 받지 못했습니다. 요청하면 서버가 통과했는지 확인합니다.</p>
             </div>
             <button
               v-if="isQuality"
@@ -101,7 +100,7 @@ function ask(command) {
               :class="{ danger: command === 'STOP' }"
               type="button"
               :disabled="Boolean(pending || blockerOf(command))"
-              @click="ask(command)"
+              @click="asking = command"
             >
               {{ item.label }} 요청
             </button>
@@ -116,10 +115,9 @@ function ask(command) {
   <CommandDialog
     v-if="asking"
     :machine="state.data"
-    :command="asking.command"
-    :link="asking.link"
+    :command="asking"
     @close="asking = null"
-    @conflict="state.reload({ quiet: true })"
+    @conflict="refresh"
   />
 </template>
 

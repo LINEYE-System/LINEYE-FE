@@ -26,11 +26,14 @@ const dialog = ref(null)
 const { pending } = useCommands(incident.value.machineId)
 const canStop = computed(() => session.user.role === 'QUALITY' && !pending.value && !commandBlocker('STOP', props.detail.machine))
 const stopping = ref(false)
-/** 조치가 승인된 이상 정지 설비는 시험 가동을 거쳐 재가동한다. 두 명령은 제어 화면에서 보낸다 */
+/** 조치가 승인된 뒤 멈춰 있는 설비는 시험 가동을 통과해야 다시 가동한다. 두 명령은 제어 화면에서 보낸다 */
 const recovery = computed(() => {
   const { machine, tests } = props.detail
-  if (session.user.role !== 'QUALITY' || pending.value || !tests || commandBlocker('TEST', machine, { incident: incident.value })) return null
-  return tests.some((test) => test.eligibleForResume) ? COMMAND.RESUME.label : COMMAND.TEST.label
+  if (session.user.role !== 'QUALITY' || pending.value || commandBlocker('TEST', machine, { incident: incident.value })) return null
+  if (!tests) return '설비 제어로 이동'
+  const passed = tests.some((test) => test.eligibleForResume)
+  const next = commandBlocker('START', machine, { incident: incident.value, passed }) ? 'TEST' : 'START'
+  return `제어 화면에서 ${COMMAND[next].label}`
 })
 watch(pending, (current, before) => before && !current && emit('changed'))
 
@@ -143,7 +146,7 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
         <p><MachineState :machine="detail.machine" /></p>
         <p v-if="pending" class="note" role="status">{{ COMMAND[pending.command].label }} 명령의 설비 응답을 기다리는 중입니다.</p>
         <button v-if="canStop" class="btn danger wide" type="button" @click="stopping = true">{{ COMMAND.STOP.label }}</button>
-        <RouterLink v-if="recovery" :to="`/machines/${incident.machineId}/control`" class="btn wide">제어 화면에서 {{ recovery }}</RouterLink>
+        <RouterLink v-if="recovery" :to="`/machines/${incident.machineId}/control`" class="btn wide">{{ recovery }}</RouterLink>
       </div>
       <p v-else class="small muted">설비 상태를 불러오지 못했습니다.</p>
     </section>
@@ -176,7 +179,7 @@ const openProducts = () => router.replace({ query: { tab: 'products' } })
   >
     <p class="sub">{{ active.text }}</p>
   </ReasonDialog>
-  <CommandDialog v-if="stopping" :machine="detail.machine" command="STOP" :link="{ alertId: incident.id }" @close="stopping = false" @conflict="emit('changed')" />
+  <CommandDialog v-if="stopping" :machine="detail.machine" command="STOP" @close="stopping = false" @conflict="emit('changed')" />
 </template>
 
 <style scoped>
