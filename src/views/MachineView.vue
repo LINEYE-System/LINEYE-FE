@@ -67,7 +67,7 @@ const todayQuery = () => ({ machineId: props.machineId, from: today(), to: today
                 </thead>
                 <tbody>
                   <tr v-for="run in runs.data.items" :key="run.runId">
-                    <td class="nowrap num" :title="fullTime(run.endedAt)">{{ compactTime(run.endedAt) }}</td>
+                    <td class="nowrap num"><RouterLink :to="`/runs/${run.runId}`" class="link" :title="fullTime(run.endedAt)">{{ compactTime(run.endedAt) }}</RouterLink></td>
                     <td class="nowrap"><ProductLink :product-id="run.productId" class="link" /></td>
                     <td class="nowrap">{{ POSITION[run.position] }}</td>
                     <td><ScrewMark :result="run.result" /></td>

@@ -76,7 +76,7 @@ const runs = usePolling(
           <tbody>
             <tr v-for="run in runs.data.items" :key="run.runId">
               <td class="nowrap num">{{ fullTime(run.endedAt) }}</td>
-              <td><RunLink :run-id="run.runId" :mode="run.mode" /></td>
+              <td><RunLink :run-id="run.runId" /></td>
               <td class="nowrap"><ProductLink :product-id="run.productId" class="link" /></td>
               <td>{{ run.machineId }}</td>
               <td class="nowrap">{{ POSITION[run.position] }}</td>

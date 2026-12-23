@@ -6,6 +6,14 @@ export const MACHINE_STATE = {
   TEST_RUNNING: { label: '시험 가동', tone: 'info' }
 }
 
+/** 체결 한 번의 네 단계. key는 설비가 보내는 이름이다 */
+export const STAGES = [
+  { key: 'Finding', label: '위치 탐색' },
+  { key: 'Thread forming', label: '나사산 성형' },
+  { key: 'Pre-tightening', label: '예비 체결' },
+  { key: 'Tightening', label: '최종 체결' }
+]
+
 export const COMMAND = {
   START: { label: '가동 시작', text: '설비가 정규 생산을 시작합니다.' },
   STOP: { label: '가동 중단', text: '만들고 있는 제품의 체결을 끝낸 뒤 멈춥니다.' }
