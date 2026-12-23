@@ -12,6 +12,7 @@ import { logout, session } from '@/composables/useSession'
 const route = useRoute()
 const router = useRouter()
 const { mine } = provideOpenIncidents()
+const isPractice = import.meta.env.MODE === 'mock' // npm run dev:mock
 
 const groups = computed(() => [
   {
@@ -84,6 +85,7 @@ const leave = useAction(async () => {
           </section>
         </nav>
         <div class="user">
+          <p v-if="isPractice" class="note small practice">연습용 서버를 함께 쓰는 중입니다. 꺼져 있는 설비의 상태와 시험 가동은 실제 기록이 아닙니다.</p>
           <p>{{ session.user.name }}</p>
           <p class="small muted">{{ ROLE[session.user.role] }}</p>
           <div class="links small">
@@ -195,6 +197,10 @@ section > p {
   padding: 16px 8px 20px;
   border-top: 1px solid var(--hairline);
   line-height: 20px;
+}
+.practice {
+  margin-bottom: 16px;
+  padding: 8px 12px;
 }
 .links {
   display: flex;

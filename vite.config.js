@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { practiceServer } from './mock/server.js'
 
 const DEFAULT_API = 'http://localhost:8080'
 
@@ -10,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const proxy = { '/api': { target, changeOrigin: true } }
 
   return {
-    plugins: [vue()],
+    plugins: [vue(), mode === 'mock' && practiceServer(target)], // npm run dev:mock
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { proxy },
     preview: { proxy },
