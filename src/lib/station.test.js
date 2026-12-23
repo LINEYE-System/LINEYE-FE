@@ -6,9 +6,19 @@ const describeAs = (reportedState, context) => describeStation({ reportedState }
 
 describe('설비 상태', () => {
   it('연결이 끊긴 설비는 마지막 상태가 가동이어도 도는 것처럼 보이지 않는다', () => {
-    expect(describeAs('RUNNING')).toMatchObject({ text: '가동', lamp: 'ok', working: true })
+    expect(describeAs('RUNNING')).toMatchObject({ text: '가동', lamp: 'ok', working: true, step: -1 })
     expect(describeAs('RUNNING', { connected: false })).toMatchObject({ text: '연결 끊김', lamp: null, working: false, side: null })
     expect(describeAs('STOPPED')).toMatchObject({ text: '정지', lamp: null, working: false })
+  })
+
+  it('서버가 체결 단계를 주면 가동 중일 때만 몇 단계인지 보여 준다', () => {
+    const at = (reportedState, context) => describeStation({ reportedState, currentStage: 'Pre-tightening' }, { connected: true, ...context })
+    const done = { leftResult: 'OK', rightResult: 'OK' }
+    expect(at('RUNNING', { product: done })).toMatchObject({ text: '가동, 예비 체결', step: 2, side: 'L', marks: { L: null, R: null } })
+    expect(at('RUNNING', { product: { ...done, rightResult: null } })).toMatchObject({ step: 2, side: 'R', marks: { L: 'OK', R: null } })
+    expect(at('TEST_RUNNING', { product: done })).toMatchObject({ text: '시험 가동, 예비 체결', step: -1, side: null })
+    expect(at('FAULT_STOPPED')).toMatchObject({ text: '이상 정지', step: -1 })
+    expect(at('RUNNING', { connected: false })).toMatchObject({ text: '연결 끊김', step: -1 })
   })
 
   it('마지막 제품의 좌우 결과를 보여 주고, 좌측만 끝난 채 가동 중이면 우측 차례다', () => {

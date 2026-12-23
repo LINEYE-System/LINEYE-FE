@@ -15,7 +15,10 @@ defineProps({ history: { type: Array, required: true } })
         <tbody>
           <tr v-for="entry in history" :key="entry.requestedAt">
             <td class="nowrap num">{{ fullTime(entry.requestedAt) }}</td>
-            <td class="nowrap">{{ COMMAND[entry.command].label }}</td>
+            <td class="nowrap">
+              {{ COMMAND[entry.command].label }}
+              <RouterLink v-if="entry.testSessionId" :to="`/machines/${entry.machineId}/tests/${entry.testSessionId}`" class="link num">#{{ entry.testSessionId }}</RouterLink>
+            </td>
             <td>
               <StatusTag :of="COMMAND_STATUS" :value="entry.status" />
               <p v-if="entry.failureReason" class="small sub">{{ entry.failureReason }}</p>

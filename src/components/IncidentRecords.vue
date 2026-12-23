@@ -1,6 +1,6 @@
 <script setup>
 import StatusTag from './StatusTag.vue'
-import { ANALYSIS_STATUS, RESPONSE_STATUS } from '@/lib/labels'
+import { ANALYSIS_STATUS, RESPONSE_STATUS, TEST_STATUS } from '@/lib/labels'
 import { fullTime, shortTime } from '@/lib/time'
 
 defineProps({ detail: { type: Object, required: true } })
@@ -31,6 +31,21 @@ defineProps({ detail: { type: Object, required: true } })
         </li>
       </ul>
       <p v-else class="empty sub">요청한 AI 분석이 없습니다</p>
+    </section>
+
+    <section v-if="detail.tests" class="card">
+      <h2 class="pad">시험 가동</h2>
+      <ul v-if="detail.tests.length" class="rows">
+        <li v-for="test in detail.tests" :key="test.id">
+          <RouterLink :to="`/machines/${detail.incident.machineId}/tests/${test.id}`" class="main num">시험 가동 #{{ test.id }}</RouterLink>
+          <StatusTag :of="TEST_STATUS" :value="test.status" />
+          <p class="small muted">
+            {{ test.targetCount }}건 중 {{ test.completedCount }}건 체결, OK {{ test.okCount }}건, SPC 이상 {{ test.spcAbnormalCount }}건,
+            <span class="num">{{ shortTime(test.startedAt) }}</span>
+          </p>
+        </li>
+      </ul>
+      <p v-else class="empty sub">시험 가동 기록이 없습니다</p>
     </section>
 
     <section class="card">

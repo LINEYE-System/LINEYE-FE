@@ -9,7 +9,9 @@ import { isConnected } from '@/lib/machine'
 
 const props = defineProps({
   machine: { type: Object, required: true },
-  command: { type: String, required: true }
+  command: { type: String, required: true },
+  /** 이 명령의 근거인 대응 건과 시험 가동, { alertId, testSessionId } */
+  link: { type: Object, default: () => ({}) }
 })
 const emit = defineEmits(['close', 'conflict'])
 
@@ -28,7 +30,7 @@ watch(
     outdated = false
   }
 )
-const submit = (reason) => send({ command: props.command, reason, version })
+const submit = (reason) => send({ command: props.command, reason, version, ...props.link })
 function onConflict() {
   outdated = true
   emit('conflict')
@@ -46,6 +48,7 @@ function onConflict() {
     @conflict="onConflict"
   >
     <p class="sub">{{ item.text }} 설비가 응답해야 상태가 바뀝니다.</p>
+    <p v-if="link.alertId" class="small muted">대응 건 #{{ link.alertId }}{{ link.testSessionId ? `, 시험 가동 #${link.testSessionId}` : '' }}에 연결해 보냅니다.</p>
     <p v-if="!connected" class="note is-warn">지금은 설비와 연결이 끊겨 있습니다. 명령은 남아 있다가 설비가 다시 연결되면 실행됩니다.</p>
   </ReasonDialog>
 </template>
