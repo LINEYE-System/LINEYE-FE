@@ -29,7 +29,7 @@ const asking = ref(null)
 </script>
 
 <template>
-  <MachineHeader :machine-id="machineId" tab="control" :state="state" />
+  <MachineHeader :machine-id="machineId" tab="control" :state="state" :machine="state.data" />
   <ListState :state="state" :rows="8">
     <div class="stack">
       <section class="card card-pad current">

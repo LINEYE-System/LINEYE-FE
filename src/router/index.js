@@ -18,6 +18,7 @@ export const router = createRouter({
         { path: '', redirect: HOME },
         page('dashboard', '대시보드', () => import('@/views/DashboardView.vue')),
         page('machines/:machineId', '설비', () => import('@/views/MachineView.vue'), true),
+        page('machines/:machineId/spc', 'SPC 관리도', () => import('@/views/SpcView.vue'), true),
         page('machines/:machineId/control', '설비 제어', () => import('@/views/ControlView.vue'), true),
         page('runs', '체결 이력', () => import('@/views/RunListView.vue')),
         page('runs/:runId', '체결 상세', () => import('@/views/RunDetailView.vue'), true),

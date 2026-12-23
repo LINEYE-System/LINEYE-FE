@@ -1,5 +1,6 @@
 // 화면이 부르는 API 전부. 주석은 API 명세서의 ID
 import { request } from './http'
+import { whenReady } from './readiness'
 
 const AI_TIMEOUT_MS = 40_000 // 서버가 30초까지 기다리므로 그보다 길게 둔다
 
@@ -8,6 +9,11 @@ const post = (path, body, options) => request('POST', path, { body, ...options }
 
 /** 목록 응답에 page와 size가 없는 API도 있어 요청한 값을 붙여 모양을 맞춘다 */
 const getPage = async (path, query = {}) => ({ page: query.page ?? 0, size: query.size ?? 20, ...(await get(path, query)) })
+
+const machinePath = (id, rest = '') => `/machines/${encodeURIComponent(id)}${rest}`
+
+// BE에 아직 없는 API. 생기면 whenReady를 걷어 내고 다른 API처럼 바로 부른다
+const SPC = 'SPC 관리도 API(A04)'
 
 export const api = {
   signup: (body) => post('/auth/signup', body), // A26
@@ -18,9 +24,10 @@ export const api = {
   deactivateMe: (body) => request('DELETE', '/me', { body }), // A31. 재발급 A43은 http.js
 
   machines: () => get('/machines').then((r) => r.machines), // A02
-  machine: (id) => get(`/machines/${encodeURIComponent(id)}`), // A03
-  sendCommand: (id, body) => post(`/machines/${encodeURIComponent(id)}/commands`, body), // A32. 지금은 START와 STOP만 된다
-  command: (id, commandId) => get(`/machines/${encodeURIComponent(id)}/commands/${commandId}`), // A37
+  machine: (id) => get(machinePath(id)), // A03
+  spc: (id, query) => whenReady(SPC, () => get(machinePath(id, '/spc'), query), () => api.machine(id)), // A04
+  sendCommand: (id, body) => post(machinePath(id, '/commands'), body), // A32. 지금은 START와 STOP만 된다
+  command: (id, commandId) => get(machinePath(id, `/commands/${commandId}`)), // A37
   runs: (query) => getPage('/runs', query), // A05
   run: (id) => get(`/runs/${encodeURIComponent(id)}`), // A06
 

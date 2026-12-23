@@ -12,27 +12,31 @@ import { session } from '@/composables/useSession'
 const props = defineProps({
   machineId: { type: String, required: true },
   tab: { type: String, required: true },
-  state: { type: Object, required: true }
+  /** 이 화면이 부르는 조회. 갱신 시각을 보여 준다 */
+  state: { type: Object, required: true },
+  /** 화면이 따로 받은 설비 상태. 설비 목록(15초)보다 새 값이라 있으면 이것을 쓴다 */
+  machine: { type: Object, default: null }
 })
 if (machineIds.value.includes(props.machineId)) lastMachineId.value = props.machineId
 
-// SPC 관리도(S02-SPC)와 시험 가동(S08)이 생기면 여기에 탭을 더한다
 const TABS = [
   { key: '', label: '상태' },
-  { key: 'control', label: '제어' }
+  { key: 'spc', label: 'SPC 관리도' },
+  { key: 'control', label: '제어', role: 'QUALITY' } // 명령은 품질 담당자만 보낸다
 ]
-const isQuality = session.user.role === 'QUALITY'
 const pathOf = (id, key) => (key ? `/machines/${id}/${key}` : `/machines/${id}`)
-const tabs = computed(() => TABS.map((tab) => ({ ...tab, to: pathOf(props.machineId, tab.key) })))
+const tabs = computed(() =>
+  TABS.filter((tab) => !tab.role || tab.role === session.user.role).map((tab) => ({ ...tab, to: pathOf(props.machineId, tab.key) }))
+)
 
 const { machines } = useMachines()
-const machineOf = (id) => (id === props.machineId && props.state.data) || machines.value.find((m) => m.id === id)
+const machineOf = (id) => (id === props.machineId && props.machine) || machines.value.find((m) => m.id === id)
 </script>
 
 <template>
   <PageHeader :title="`설비 ${machineId}`">
     <template #beside>
-      <span v-if="state.data" class="sub">{{ state.data.name }}</span>
+      <span v-if="machineOf(machineId)" class="sub">{{ machineOf(machineId).name }}</span>
       <nav class="switcher" aria-label="설비 선택">
         <RouterLink v-for="id in machineIds" :key="id" :to="pathOf(id, tab)" class="num" :aria-current="id === machineId ? 'page' : undefined">
           <MachineState v-if="machineOf(id)" :machine="machineOf(id)" lamp-only />{{ id }}
@@ -41,7 +45,7 @@ const machineOf = (id) => (id === props.machineId && props.state.data) || machin
     </template>
     <LiveStatus :state="state" />
   </PageHeader>
-  <TabNav v-if="isQuality" class="tabs" :tabs="tabs" :current="tab" label="설비 화면" />
+  <TabNav class="tabs" :tabs="tabs" :current="tab" label="설비 화면" />
 </template>
 
 <style scoped>

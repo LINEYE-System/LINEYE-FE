@@ -31,7 +31,7 @@ const todayQuery = () => ({ machineId: props.machineId, from: today(), to: today
 </script>
 
 <template>
-  <MachineHeader :machine-id="machineId" tab="" :state="state" />
+  <MachineHeader :machine-id="machineId" tab="" :state="state" :machine="state.data" />
 
   <ListState :state="state" :rows="10">
     <div class="split">

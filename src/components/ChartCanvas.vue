@@ -9,12 +9,16 @@ const props = defineProps({
   /** 여러 차트가 함께 쓰는 세로 기준선의 항목 번호 */
   cursor: { type: Number, default: null }
 })
-const emit = defineEmits(['hover'])
+const emit = defineEmits(['hover', 'pick'])
 const canvas = useTemplateRef('canvas')
 let chart
 
 const indexAt = (event) => chart.getElementsAtEventForMode(event, 'index', { intersect: false }, true)[0]?.index ?? null
 const redraw = () => chart.update()
+function pick(event) {
+  const index = indexAt(event)
+  if (index !== null) emit('pick', index)
+}
 
 onMounted(() => {
   chart = new Chart(canvas.value, props.config)
@@ -49,6 +53,7 @@ watch(
       :aria-label="label"
       @mousemove="emit('hover', indexAt($event))"
       @mouseleave="emit('hover', null)"
+      @click="pick"
     />
   </div>
 </template>

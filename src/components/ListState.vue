@@ -19,7 +19,7 @@ defineProps({
     <slot v-else />
   </div>
   <div v-else-if="state.error" class="message" role="alert">
-    <CircleAlert :size="20" :stroke-width="1.75" class="bad" aria-hidden="true" />
+    <CircleAlert :size="20" :stroke-width="1.75" :class="state.error.code === 'NOT_READY' ? 'muted' : 'bad'" aria-hidden="true" />
     <p>{{ state.error.reason ?? state.error.message }}</p>
     <button v-if="state.error.status !== 404" class="btn small" type="button" @click="state.reload()">다시 시도</button>
   </div>
